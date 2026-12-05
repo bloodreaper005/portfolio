@@ -40,7 +40,7 @@ export const hero = {
 };
 
 export const about = [
-  "I'm a mechanical engineer with an M.S. from UC San Diego, working at the intersection of robotics, aerospace, and embedded systems. I build things that move, sense, and adapt — from autonomous UAVs to contact-rich manipulation robots.",
+  "I'm a mechanical engineer finishing my M.S. at UC San Diego, working at the intersection of robotics, aerospace, and embedded systems. I build things that move, sense, and adapt — from autonomous UAVs to contact-rich manipulation robots.",
   "My work spans ESP32 firmware, ROS2 manipulation pipelines, CNT-based structural health monitoring, and VTOL flight control. I care about systems that perform reliably under real-world constraints, not just in simulation.",
   "Before UCSD, I led hardware teams in SAE AeroDesign (5th globally), interned at Air India on GE90 and GEnx engine overhaul, and built embedded medical systems at Racing Upshots. I'm now based in San Francisco and looking for full-time roles in robotics, aerospace, and hardware.",
 ];
@@ -49,7 +49,7 @@ export const about = [
 export const aboutLines = [
   "A robot arm threads a cable by feel.",
   "A tilt-rotor swings from hover into flight.",
-  "An ESP32 streams sensor data at 100 Hz.",
+  "An ESP32 streams 14 channels at 350 Hz.",
   "Thirty engineers finish fifth in the world.",
 ];
 export const aboutLast = "One engineer, end to end.";
@@ -64,11 +64,11 @@ export const experiences = [
   {
     title: "ARMOR Lab, UC San Diego",
     role: "Graduate Student Researcher",
-    year: "Feb 2026 – Present",
-    short: "ESP32 firmware at 100 Hz, BLE telemetry, CNT sensing skins for UAV wings.",
+    year: "Jan 2026 – Present",
+    short: "14-channel ESP32 wearable: 50 → 350 Hz, jitter 190 → 34 ms, packet loss 8.5% → 1.4%.",
     summary:
-      "Engineered ESP32 firmware integrating an IMU and ADC, hitting 100 Hz sampling via hardware interrupts. Designed a custom BLE telemetry protocol with 16-byte payloads to reliably stream multi-channel data. Investigating CNT-based piezoresistive sensing skins integrated into composite UAV wing structures for structural health monitoring of flight-critical airframes.",
-    tags: ["ESP32", "BLE", "Firmware", "IMU", "ADC", "CNT Sensors", "Structural Health Monitoring"],
+      "Increased sampling from 50 Hz to 350 Hz while reducing max jitter from 190 ms to 34 ms and packet loss from 8.5% to 1.4% by designing a 1 MB PSRAM ring buffer and a batched BLE 5.0 protocol for a 14-channel wearable sensor platform on ESP32. Cut the data pipeline from manual serial dumps to one-click capture by building Python tools (BLE live-plotter, session automator, log parser with CSV export) and a Flutter companion app with real-time charting and session recording.",
+    tags: ["ESP32", "BLE 5.0", "PSRAM", "Firmware", "Python", "Flutter", "Wearables"],
   },
   {
     title: "Racing Upshots",
@@ -83,9 +83,9 @@ export const experiences = [
     title: "Air India",
     role: "Aviation Engineering Intern",
     year: "Jun – Aug 2023",
-    short: "Cut engine turnaround 15% on GE90 and GEnx; NDT to FAA Part 33 and DGCA.",
+    short: "Raised engine maintenance throughput 15% on GE90 and GEnx; NDT to FAA Part 33 and DGCA.",
     summary:
-      "Reduced engine turnaround time by 15% on GE90 and GEnx engines through root cause analysis of recurring faults and proactive overhaul, working to FAA Part 33 and DGCA airworthiness standards. Performed ultrasonic and dye-penetrant NDT on pressure vessels, landing gear, and composite airframe panels, dispositioning non-conformances against airworthiness standards.",
+      "Improved engine maintenance throughput by 15% on GE90 and GEnx platforms by identifying systemic failure patterns and optimizing overhaul workflows aligned with FAA Part 33 and DGCA airworthiness standards. Performed ultrasonic and dye-penetrant NDT on pressure vessels, landing gear, and composite airframe panels, dispositioning non-conformances against airworthiness standards.",
     tags: ["Aircraft Engines", "NDT", "FAA Part 33", "DGCA", "Composites"],
   },
   {
@@ -114,7 +114,7 @@ export const projects = [
     slug: "robotic-cable-insertion",
     stop: "Cable insertion",
     category: "Robotics",
-    year: "Feb 2026 – Present",
+    year: "Feb 2026 – May 2026",
     summary:
       "Developed a ROS2 autonomous insertion framework on a UR5e, fusing real-time force-torque feedback with vision-based optimization to resolve sub-2mm positional uncertainty during contact-rich assembly tasks. Built a Python perception-to-action pipeline with Docker-based deployment, validated in Gazebo simulation before hardware execution across varying cable geometries.",
     longDescription: "This project addresses the challenging task of autonomous cable insertion using robotic manipulation. By combining a UR5e collaborative robot arm with advanced ROS2 control frameworks, the system seamlessly fuses high-frequency force-torque data with vision-based localization. The perception-to-action pipeline is containerized using Docker for reliable deployment, ensuring deterministic performance both in the Gazebo simulation environment and on physical hardware. The result is a robust control scheme capable of handling varying cable geometries and resolving sub-2mm positional uncertainties during contact-rich interactions.",
