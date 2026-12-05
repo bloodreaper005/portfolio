@@ -75,7 +75,7 @@ export class Sound {
 
   /** Full in the afternoon, softer once night falls so the crickets and fireworks come through. */
   private musicLevel() {
-    return 0.42 - this.cricketLevel * 0.18;
+    return 1.3 - this.cricketLevel * 0.45;
   }
 
   private init() {
