@@ -525,6 +525,11 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 }
 
 /* ═════════════ Portfolio additions (Sanat) ═════════════ */
+/* about: the intro paragraph sits under the lines in the same column, so short windows can't overlap them */
+.dusk__left { position: relative; min-width: 0; }
+.dusk__en p { font-size: clamp(22px, min(3.1vw, 4.6vh), 52px); }
+.dusk__about { position: relative; left: auto; bottom: auto; margin-top: 4.5vh; }
+.dusk__lede { font-size: clamp(14px, min(1.25vw, 2.1vh), 19px); }
 .skip { position: fixed; z-index: 60; left: 12px; top: -60px; padding: 10px 14px; background: var(--line); color: #fff; font: 400 11px/1 var(--mono); letter-spacing: 0.18em; text-transform: uppercase; }
 .skip:focus { top: 12px; }
 .hud__resume { font: 400 10.5px/1 var(--mono); letter-spacing: 0.14em; padding-bottom: 3px; border-bottom: 1px solid currentColor; }
@@ -582,7 +587,11 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   .hud__resume { font-size: 10px; }
   .b1__text h1 { font-size: 40px; }
   .tt__en { display: none; }
-  .dusk__jp { height: 30vh; margin-top: 6vh; }
+  .dusk__stage { gap: 2.4vh; }
+  .dusk__jp { height: 25vh; margin-top: 7vh; font-size: 14px; }
+  .dusk__en p { font-size: 19px; }
+  .dusk__about { margin-top: 2.6vh; }
+  .dusk__lede { font-size: 14px; line-height: 1.5; }
   .tt__more { padding-left: 0; }
   .hb__skills { grid-template-columns: 1fr 1fr; gap: 18px 6vw; bottom: 12vh; }
   .hb__skills dd { font-size: 13px; line-height: 1.5; }

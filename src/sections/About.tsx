@@ -18,23 +18,25 @@ export function About() {
     <section ref={ref} id="about" className="dusk" aria-label="About">
       <div className="dusk__stage">
         <span className="dusk__sun" aria-hidden="true" />
-        <div className="dusk__en">
-          {LINES.map(([, en], i) => (
-            <p key={i} style={cssVars({ "--i": i })}>{en}</p>
-          ))}
+        <div className="dusk__left">
+          <div className="dusk__en">
+            {LINES.map(([, en], i) => (
+              <p key={i} style={cssVars({ "--i": i })}>{en}</p>
+            ))}
+          </div>
+          <div className="dusk__about">
+            <p className="dusk__meta">Mechanical engineer · M.S. UC San Diego · San Francisco</p>
+            <p className="dusk__lede">
+              I'm <b>Sanat Pednekar</b>. I work where robotics, aerospace and embedded systems meet: ESP32 firmware, ROS2
+              manipulation, VTOL flight control, structural health monitoring. I care about machines that hold up in the real
+              world, not just in simulation. Now in San Francisco, looking for full-time roles in robotics, aerospace and hardware.
+            </p>
+          </div>
         </div>
         <div className="dusk__jp" lang="ja" aria-hidden="true">
           {LINES.map(([jp], i) => (
             <p key={i} style={cssVars({ "--i": i })}>{jp}</p>
           ))}
-        </div>
-        <div className="dusk__about">
-          <p className="dusk__meta">Mechanical engineer · M.S. UC San Diego · San Francisco</p>
-          <p className="dusk__lede">
-            I'm <b>Sanat Pednekar</b>. I work where robotics, aerospace and embedded systems meet: ESP32 firmware, ROS2
-            manipulation, VTOL flight control, structural health monitoring. I care about machines that hold up in the real
-            world, not just in simulation. Now in San Francisco, looking for full-time roles in robotics, aerospace and hardware.
-          </p>
         </div>
       </div>
     </section>
