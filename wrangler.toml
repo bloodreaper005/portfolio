@@ -1,2 +1,8 @@
 name = "portfolio"
 compatibility_date = "2026-01-21"
+
+# The site is plain static files from `npm run build`.
+# Unknown paths (like /project/tilt-rotor-vtol) fall back to index.html so the app can route them.
+[assets]
+directory = "./dist"
+not_found_handling = "single-page-application"
