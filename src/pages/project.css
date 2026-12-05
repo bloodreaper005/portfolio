@@ -1,0 +1,36 @@
+.pp { min-height: 100vh; }
+.pp-head { position: relative; text-align: center; padding: 16vh var(--side) 7vh; overflow: hidden; }
+.pp-back {
+  display: inline-block; margin-bottom: 7vh; padding: 10px 16px; border: 1px solid var(--faint); border-radius: 999px;
+  color: var(--soft); transition: color 0.2s, border-color 0.2s;
+}
+.pp-back:hover { color: var(--ink); border-color: var(--ink); }
+.pp-no { margin: 0 0 18px; color: var(--soft); }
+.pp-deva {
+  position: absolute; left: 50%; top: 58%; transform: translate(-50%, -50%);
+  font-size: clamp(140px, 26vw, 380px); line-height: 1; opacity: 0.07; color: var(--ink);
+}
+.pp-title {
+  position: relative; margin: 0 auto; max-width: 14ch;
+  font-weight: 900; font-size: clamp(40px, 7vw, 108px); line-height: 0.98; letter-spacing: -0.028em; text-wrap: balance;
+}
+.pp-fields { position: relative; display: flex; justify-content: center; flex-wrap: wrap; gap: 14px 44px; margin: 34px 0 0; }
+.pp-fields dt { color: var(--led); font-size: 10px; }
+.pp-fields dd { margin: 6px 0 0; font-weight: 700; }
+.pp-body { max-width: 860px; margin: 0 auto; padding: 10vh var(--side) 12vh; }
+.pp-lede { margin: 0 0 32px; font-size: clamp(20px, 2.1vw, 25px); line-height: 1.55; }
+.pp-body > p:not(.pp-lede) { margin: 0 0 1.2em; font-size: 17px; line-height: 1.82; color: var(--soft); }
+.pp-tags { list-style: none; margin: 36px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.pp-tags li { font-size: 10px; letter-spacing: 0.1em; padding: 7px 11px; border: 1px solid var(--faint); border-radius: 999px; color: var(--soft); }
+.pp-photos { display: grid; gap: 26px; margin: 56px 0 0; }
+.pp-photos figure { margin: 0; }
+.pp-photos img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 10px; background: rgba(255, 255, 255, 0.05); }
+.pp-photos figcaption { margin-top: 10px; color: var(--soft); font-size: 10px; }
+.pp-end { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 64px; }
+.pp-cta {
+  display: inline-flex; align-items: center; min-height: 48px; padding: 12px 20px; border-radius: 999px;
+  border: 1px solid var(--faint); font-weight: 700; transition: border-color 0.2s, transform 0.2s var(--ease);
+}
+.pp-cta:hover { border-color: var(--ink); }
+.pp-cta-y { background: var(--yellow); color: var(--yellow-ink); border-color: var(--yellow); }
+.pp-cta-y:hover { transform: translateY(-2px); border-color: var(--yellow); }

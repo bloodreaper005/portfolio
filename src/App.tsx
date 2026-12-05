@@ -1,30 +1,31 @@
-import { Grain } from "./components/Grain";
-import { Navbar } from "./components/Navbar";
-import { Hero } from "./sections/Hero";
-import { About } from "./sections/About";
-import { Experience } from "./sections/Experience";
-import { Projects } from "./sections/Projects";
-import { Skills } from "./sections/Skills";
-import { Education } from "./sections/Education";
-import { Footer } from "./sections/Footer";
+import { useEffect } from "react";
+import { BrowserRouter, MemoryRouter, Route, Routes } from "react-router-dom";
+import { engine } from "./lib/engine";
+import { Sky } from "./components/Sky";
+import { Hud, LineMap } from "./components/Hud";
+import { Home } from "./pages/Home";
+import { ProjectPage } from "./pages/ProjectPage";
+
+// A preview build (VITE_ROUTER=memory) runs inside a sandboxed frame that can't change the URL.
+const Router = import.meta.env.VITE_ROUTER === "memory" ? MemoryRouter : BrowserRouter;
 
 function App() {
+  useEffect(() => {
+    if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+    engine.start();
+    return () => engine.stop();
+  }, []);
+
   return (
-    <div style={{ position: "relative", background: "#0f0f0f", minHeight: "100vh" }}>
-      <Grain />
-      <div style={{ position: "relative", zIndex: 2 }}>
-        <Navbar />
-        <main>
-          <div style={{ background: "var(--bg)" }}><Hero /></div>
-          <div style={{ background: "var(--bg-subtle)" }}><About /></div>
-          <div style={{ background: "var(--bg)" }}><Experience /></div>
-          <div style={{ background: "var(--bg-subtle)" }}><Projects /></div>
-          <div style={{ background: "var(--bg)" }}><Skills /></div>
-          <div style={{ background: "var(--bg-subtle)" }}><Education /></div>
-        </main>
-        <Footer />
-      </div>
-    </div>
+    <Router>
+      <Sky />
+      <Hud />
+      <LineMap />
+      <Routes>
+        <Route path="/project/:slug" element={<ProjectPage />} />
+        <Route path="*" element={<Home />} />
+      </Routes>
+    </Router>
   );
 }
 
