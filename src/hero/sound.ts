@@ -10,6 +10,7 @@
  *  crickets   — evening bell crickets (suzumushi) through the night
  *  boom       — a firework: a low thump, then crackle
  *  rumble     — the last train going by
+ *  music      — a summer loop (public/audio/summer.m4a) under everything, quieter at night
  */
 export class Sound {
   private ctx: AudioContext | null = null;
@@ -23,6 +24,10 @@ export class Sound {
   private cricketTimer = 0;
   private cricketLevel = 0;
   private inHero = true;
+  private musicGain!: GainNode;
+  private musicBuf: Promise<AudioBuffer | null> | null = null;
+  private musicSrc: AudioBufferSourceNode | null = null;
+  private lastMusic = -1;
   on = false;
 
   async toggle() {
@@ -31,8 +36,46 @@ export class Sound {
     this.on = !this.on;
     if (this.on) await this.ctx.resume();
     this.master.gain.setTargetAtTime(this.on ? 0.55 : 0, this.ctx.currentTime, 0.25);
-    if (!this.on) this.stopLoops();
+    if (this.on) this.startMusic();
+    else {
+      this.stopLoops();
+      this.stopMusic();
+    }
     return this.on;
+  }
+
+  /** Loads the loop once (only after the visitor turns sound on), then plays it seamlessly. */
+  private async startMusic() {
+    const ctx = this.ctx!;
+    this.musicBuf ??= fetch("/audio/summer.m4a")
+      .then((r) => r.arrayBuffer())
+      .then((b) => ctx.decodeAudioData(b))
+      .catch(() => null);
+    const buf = await this.musicBuf;
+    if (!buf || !this.on || this.musicSrc) return;
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    src.loop = true;
+    src.connect(this.musicGain);
+    this.musicGain.gain.cancelScheduledValues(ctx.currentTime);
+    this.musicGain.gain.setValueAtTime(0, ctx.currentTime);
+    this.musicGain.gain.setTargetAtTime(this.musicLevel(), ctx.currentTime, 1.2);
+    src.start();
+    this.musicSrc = src;
+    this.lastMusic = this.musicLevel();
+  }
+
+  private stopMusic() {
+    const src = this.musicSrc;
+    if (!src || !this.ctx) return;
+    this.musicSrc = null;
+    this.musicGain.gain.setTargetAtTime(0, this.ctx.currentTime, 0.3);
+    window.setTimeout(() => src.stop(), 1500);
+  }
+
+  /** Full in the afternoon, softer once night falls so the crickets and fireworks come through. */
+  private musicLevel() {
+    return 0.42 - this.cricketLevel * 0.18;
   }
 
   private init() {
@@ -42,6 +85,9 @@ export class Sound {
     this.master = ctx.createGain();
     this.master.gain.value = 0;
     this.master.connect(ctx.destination);
+    this.musicGain = ctx.createGain();
+    this.musicGain.gain.value = 0;
+    this.musicGain.connect(this.master);
 
     // shared noise buffer
     this.noise = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
@@ -148,6 +194,11 @@ export class Sound {
     const night = inHero ? 0 : Math.min(1, Math.max(0, (min - 1160) / 30)) * Math.min(1, Math.max(0, (1735 - min) / 30));
     this.cricketLevel = night;
     if (!this.on || !this.ctx) return;
+    const lvl = this.musicLevel();
+    if (this.musicSrc && Math.abs(lvl - this.lastMusic) > 0.01) {
+      this.lastMusic = lvl;
+      this.musicGain.gain.setTargetAtTime(lvl, this.ctx.currentTime, 1.5);
+    }
     if (!inHero) {
       const t = this.ctx.currentTime;
       this.cicadaGain.gain.setTargetAtTime(0, t, 0.8);
