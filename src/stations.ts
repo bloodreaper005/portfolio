@@ -1,6 +1,5 @@
 /*
  * The stops on the line, in page order.
- * `deva` is the big faint Marathi word drawn behind each English title.
  * `looks` set the sky, ink, clock and temperature as you scroll through.
  */
 import type { Look, StationLooks } from "./lib/engine";
@@ -12,7 +11,6 @@ export type Station = StationLooks & {
   name: string;
   sub: string;
   note: string;
-  deva: string;
 };
 
 const peach = { top: "#f6dbc7", bot: "#f2d1bb", ink: "#3a1d12" };
@@ -30,7 +28,6 @@ export const STATIONS: Station[] = [
     name: "Departure",
     sub: "Platform 1",
     note: "06:40 local",
-    deva: "प्रवास",
     film: true,
     looks: [
       { top: "#86acd8", bot: "#f1d9c9", ink: "#17223a", time: T(6, 40), temp: 26 },
@@ -46,7 +43,6 @@ export const STATIONS: Station[] = [
     name: "About",
     sub: "Who I am",
     note: "the short version",
-    deva: "परिचय",
     looks: [
       { ...peach, time: T(18, 40), temp: 28 },
       { ...peach, time: T(19, 5), temp: 27 },
@@ -58,7 +54,6 @@ export const STATIONS: Station[] = [
     name: "Experience",
     sub: "Departures",
     note: "five so far",
-    deva: "अनुभव",
     via: { top: "#b48499", bot: "#cc9aa4", ink: "#2d1520", time: T(19, 15), temp: 27 },
     looks: [
       { ...indigo, time: T(19, 30), temp: 26 },
@@ -71,7 +66,6 @@ export const STATIONS: Station[] = [
     name: "Projects",
     sub: "Tickets",
     note: "six of them",
-    deva: "प्रकल्प",
     looks: [
       { ...navy, time: T(20, 15), temp: 25 },
       { ...navy, time: T(20, 50), temp: 25 },
@@ -83,7 +77,6 @@ export const STATIONS: Station[] = [
     name: "Skills",
     sub: "Fireworks",
     note: "click to light one",
-    deva: "कौशल्य",
     looks: [
       { ...ink, time: T(21, 0), temp: 24 },
       { ...ink, time: T(21, 45), temp: 24 },
@@ -95,7 +88,6 @@ export const STATIONS: Station[] = [
     name: "Education",
     sub: "The line",
     note: "Mumbai to San Diego",
-    deva: "शिक्षण",
     looks: [
       { ...deep, time: T(22, 10), temp: 23 },
       { ...deep, time: T(22, 50), temp: 23 },
@@ -107,7 +99,6 @@ export const STATIONS: Station[] = [
     name: "Contact",
     sub: "Last train",
     note: "let's talk",
-    deva: "संपर्क",
     looks: [
       { ...last, time: T(23, 30), temp: 22 },
       { ...last, time: T(23, 59), temp: 22 },
@@ -119,7 +110,6 @@ export const STATIONS: Station[] = [
     name: "Tomorrow",
     sub: "First train",
     note: "back to the start",
-    deva: "उद्या",
     via: { top: "#3d4b78", bot: "#6f7ca3", ink: "#eef1f6", time: T(28, 40), temp: 21 },
     looks: [
       { ...dawn, time: T(29, 20), temp: 21 },

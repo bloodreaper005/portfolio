@@ -47,9 +47,6 @@ export function StationBoard({ st, prev, next, nextUp, as = "h2" }: { st: Statio
           {st.no} {clock(st.looks[0].time)}
         </p>
         <div className="sb-tw">
-          <span className="deva sb-deva" aria-hidden="true" lang="mr">
-            {st.deva}
-          </span>
           <H className="sb-title">{st.name}</H>
         </div>
         <p className="sb-sub">

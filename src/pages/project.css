@@ -6,10 +6,6 @@
 }
 .pp-back:hover { color: var(--ink); border-color: var(--ink); }
 .pp-no { margin: 0 0 18px; color: var(--soft); }
-.pp-deva {
-  position: absolute; left: 50%; top: 58%; transform: translate(-50%, -50%);
-  font-size: clamp(140px, 26vw, 380px); line-height: 1; opacity: 0.07; color: var(--ink);
-}
 .pp-title {
   position: relative; margin: 0 auto; max-width: 14ch;
   font-weight: 900; font-size: clamp(40px, 7vw, 108px); line-height: 0.98; letter-spacing: -0.028em; text-wrap: balance;

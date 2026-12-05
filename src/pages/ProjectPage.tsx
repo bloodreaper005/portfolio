@@ -33,9 +33,6 @@ export function ProjectPage() {
         <p className="mono pp-no">
           S03 · Project {pad2(i + 1)} of {pad2(n)}
         </p>
-        <span className="deva pp-deva" aria-hidden="true" lang="mr">
-          प्रकल्प
-        </span>
         <h1 className="pp-title">{p.title}</h1>
         <dl className="pp-fields">
           <div>

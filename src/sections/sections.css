@@ -265,7 +265,6 @@
   pointer-events: none; z-index: -1;
 }
 .tmr { position: relative; text-align: center; padding: 28vh var(--side) 0; }
-.tmr-deva { position: absolute; left: 50%; top: 21vh; transform: translateX(-50%); font-size: clamp(90px, 16vw, 250px); line-height: 1; opacity: 0.08; }
 .tmr-h { position: relative; margin: 0; font-family: var(--mincho); font-weight: 700; font-size: clamp(50px, 8.4vw, 136px); line-height: 1.04; letter-spacing: -0.012em; }
 .tmr-p { position: relative; margin: 22px auto 0; max-width: 40ch; color: var(--soft); font-size: 17px; }
 .st-tmr .sb { padding-top: 14vh; }

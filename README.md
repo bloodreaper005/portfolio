@@ -7,8 +7,8 @@ Design inspired by natsu by Alok Yadav (https://natsu-line.vercel.app/).
 ## Where to change things
 
 - `src/data.ts`: all the words. Profile, hero lines, experience, projects, skills, education.
-- `src/stations.ts`: station names, the Marathi background word for each, and the
-  sky colours, clock time and temperature for each part of the scroll.
+- `src/stations.ts`: station names, and the sky colours, clock time and
+  temperature for each part of the scroll.
 - `public/Sanat_Pednekar_Resume.pdf`: put your resume here so the Resume links work.
 
 Code map: `src/hero/` (the opening film), `src/sections/` (one file per station),

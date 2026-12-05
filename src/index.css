@@ -213,12 +213,6 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .sb { position: relative; text-align: center; padding: 24vh var(--side) 5vh; overflow: hidden; }
 .sb-no { font-family: var(--mono); font-size: 11px; letter-spacing: 0.24em; color: var(--soft); word-spacing: 0.4em; }
 .sb-tw { position: relative; display: grid; place-items: center; margin-top: 14px; }
-.sb-deva {
-  position: absolute; left: 50%; top: 50%;
-  transform: translate(-50%, -44%);
-  font-size: clamp(150px, 30vw, 440px); line-height: 1;
-  color: var(--ink); opacity: 0.075;
-}
 .sb-title {
   position: relative; margin: 0;
   font-weight: 900; font-size: clamp(54px, 12.5vw, 184px); line-height: 0.95; letter-spacing: -0.025em;
