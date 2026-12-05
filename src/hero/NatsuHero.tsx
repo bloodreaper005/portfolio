@@ -55,7 +55,8 @@ export function NatsuHero() {
     const track = trackRef.current!, stage = stageRef.current!, canvas = canvasRef.current!;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const small = window.innerWidth < 768;
-    const dpr = Math.min(window.devicePixelRatio || 1, small ? 1.25 : 1.75);
+    // the film is 1280px wide, so rendering past ~1.25x the screen adds GPU work without adding detail
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.25);
 
     try {
       gl = new NatsuRenderer(canvas);
@@ -109,10 +110,12 @@ export function NatsuHero() {
     loadManifest().then((m) => {
       if (cancelled) return;
       if (!m) return setEmpty(true);
-      store = new FrameStore(m.count, small ? "mobile" : "desktop", (n, total) => {
-        if (cancelled) return;
-        setLoaded(n / Math.ceil(total / 8));
-        if (n >= Math.ceil(total / 8)) setReady(true);
+      const first = Math.ceil(m.count / 8);
+      store = new FrameStore(m.count, small ? "mobile" : "desktop", (n) => {
+        // only the first pass drives the loader; later frames load quietly without re-rendering React
+        if (cancelled || n > first) return;
+        setLoaded(n / first);
+        if (n === first) setReady(true);
       });
       store.load();
 
@@ -126,7 +129,8 @@ export function NatsuHero() {
         const r = track.getBoundingClientRect();
         if (r.bottom < 0 || r.top > window.innerHeight) return; // off screen: rest
         const target = clamp(-r.top / Math.max(1, track.offsetHeight - window.innerHeight));
-        current += (target - current) * (1 - Math.exp(-dt * (reduced ? 30 : 6)));
+        // light smoothing only: the film follows the scrollbar closely instead of trailing behind it
+        current += (target - current) * (1 - Math.exp(-dt * (reduced ? 40 : 18)));
         if (Math.abs(target - current) < 0.00005) current = target;
         const p = current;
         const speed = Math.abs(p - lastP) / Math.max(dt, 1e-3);
