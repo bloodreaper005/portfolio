@@ -1,67 +1,63 @@
-import type { ReactNode } from "react";
-import { profile, socials } from "../data";
-import { StationBoard } from "../components/StationBoard";
-import { useSky } from "../lib/hooks";
-import { neighbours, station } from "../stations";
+import { useRef } from "react";
+import { StationSign } from "../components/StationSign";
+import { sound } from "../hero/sound";
+import { useScrollVar } from "../lib/scroll";
+import { profile } from "../data";
 
-const link = (label: string) => socials.find((s) => s.label === label)?.href ?? "#";
-const bare = (u: string) => u.replace(/^https?:\/\//, "").replace(/^mailto:/, "");
+type Credit = [jp: string, en: string, value: string, href?: string];
 
-/** Contact, told as the last train of the night, with credits. */
-/** "tonight", "this evening"... by the visitor's own clock. */
-function partOfDay(mins: number) {
-  const h = mins / 60;
-  if (h >= 5 && h < 12) return "this morning";
-  if (h >= 12 && h < 17) return "this afternoon";
-  if (h >= 17 && h < 21) return "this evening";
-  return "tonight";
-}
+const CREDITS: Credit[] = [
+  ["連絡", "Email", profile.email, `mailto:${profile.email}`],
+  ["繋がり", "LinkedIn", "linkedin.com/in/sanat-pednekar ↗", "https://linkedin.com/in/sanat-pednekar"],
+  ["コード", "GitHub", "github.com/sanatpednekar ↗", "https://github.com/sanatpednekar"],
+  ["履歴書", "Resume", "Download the PDF ↓", profile.resume],
+  ["拠点", "Based in", profile.location],
+  ["希望", "Looking for", profile.lookingFor],
+  ["技術", "Built with", "React · WebGL2 · Canvas · Web Audio · no animation libraries"],
+];
 
+/** 終電 — the last train of the night goes by, carrying the contact details. */
 export function LastTrain() {
-  const { mins } = useSky();
-  const st = station("contact");
-  const { prev, next } = neighbours("contact");
-  const rows: { k: string; v: ReactNode }[] = [
-    { k: "Email", v: <a href={`mailto:${profile.email}`}>{profile.email} ↗</a> },
-    { k: "LinkedIn", v: <a href={link("LinkedIn")} target="_blank" rel="noopener noreferrer">{bare(link("LinkedIn"))} ↗</a> },
-    { k: "GitHub", v: <a href={link("GitHub")} target="_blank" rel="noopener noreferrer">{bare(link("GitHub"))} ↗</a> },
-    { k: "Resume", v: <a href={profile.resume} target="_blank" rel="noopener">Download the PDF ↓</a> },
-    { k: "Based in", v: profile.location },
-    { k: "Looking for", v: profile.lookingFor },
-    { k: "Type", v: "Zen Kaku Gothic New · Shippori Mincho B1 · Geist Mono · Tiro Devanagari Marathi" },
-    { k: "Built with", v: "React · Vite · Canvas · Web Audio · no animation libraries" },
-    { k: "Inspired by", v: <a href="https://natsu-line.vercel.app/" target="_blank" rel="noopener noreferrer">natsu, by Alok Yadav ↗</a> },
-  ];
-
+  const ref = useRef<HTMLElement>(null);
+  const trainRef = useRef<HTMLDivElement>(null);
+  useScrollVar(ref, "pass", (p) => sound.rumble(Math.max(0, 1 - Math.abs(p - 0.42) / 0.22)));
+  useScrollVar(trainRef, "pass");
   return (
-    <section className="st st-last" id="contact" data-station="contact">
-      <StationBoard st={st} prev={prev} next={next} />
-      <div className="lt2">
-        <p className="deva lt2-deva" aria-hidden="true" lang="mr">
-          आजची शेवटची गाडी.
-        </p>
-        <h3 className="lt2-h">This is the last train {partOfDay(mins)}.</h3>
-        <p className="lt2-sub">If you're building robots, aircraft, or hardware that has to work the first time, I'd love to hear about it.</p>
-        <a className="lt2-cta" href={`mailto:${profile.email}`}>
-          {profile.email}
-        </a>
-      </div>
-      <div className="lt2-strip" aria-hidden="true">
-        <i />
-      </div>
-      <div className="lt2-credits">
-        <dl>
-          {rows.map((r) => (
-            <div key={r.k}>
-              <dt className="mono">{r.k}</dt>
-              <dd>{r.v}</dd>
-            </div>
-          ))}
-        </dl>
-        <p className="lt2-sign">
-          {profile.name}, mechanical engineer. <a href={link("GitHub")} target="_blank" rel="noopener noreferrer">{bare(link("GitHub"))} ↗</a>
+    <section ref={ref} id="contact" className="lt">
+      <StationSign id="contact" />
+      <div className="lt__say">
+        <p className="lt__jp" lang="ja">本日の最終電車です。</p>
+        <p className="lt__en">This is the last train tonight.</p>
+        <p className="lt__pitch">
+          If you're building robots, aircraft, or hardware that has to work the first time, I'd love to hear about it.{" "}
+          <a href={`mailto:${profile.email}`}>{profile.email}</a>
         </p>
       </div>
+
+      <div ref={trainRef} className="lt__train" aria-hidden="true">
+        {/* horizontal-only blur: the windows smear into light, like a train seen from the platform */}
+        <svg width="0" height="0" style={{ position: "absolute" }}>
+          <filter id="lt-motion" x="-20%" y="-50%" width="140%" height="200%">
+            <feGaussianBlur stdDeviation="18 1" />
+            <feComponentTransfer><feFuncA type="linear" slope="1.3" /></feComponentTransfer>
+          </filter>
+        </svg>
+        <div className="lt__cars" />
+      </div>
+
+      <dl className="lt__credits">
+        {CREDITS.map(([jp, en, v, href]) => (
+          <div key={en}>
+            <dt><span lang="ja">{jp}</span> {en}</dt>
+            <dd>
+              {href ? (
+                <a href={href} {...(href.startsWith("http") ? { target: "_blank", rel: "noreferrer" } : {})}>{v}</a>
+              ) : v}
+            </dd>
+          </div>
+        ))}
+      </dl>
+      <p className="lt__contact">Sanat Pednekar, mechanical engineer.</p>
     </section>
   );
 }

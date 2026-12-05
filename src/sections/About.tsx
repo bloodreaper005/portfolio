@@ -1,67 +1,41 @@
-import { useEffect, useRef } from "react";
-import { engine } from "../lib/engine";
-import { reducedMotion, smooth } from "../lib/color";
-import { about, aboutLast, aboutLines, education, stats } from "../data";
-import { StationBoard } from "../components/StationBoard";
-import { neighbours, station } from "../stations";
+import { useRef } from "react";
+import { cssVars, useScrollVar } from "../lib/scroll";
 
+const LINES: [string, string][] = [
+  ["ロボットの腕が、", "A robot arm threads a cable by feel."],
+  ["機体が浮かんで、", "A tilt-rotor swings from hover into flight."],
+  ["センサーが流れて、", "An ESP32 streams 14 channels at 350 Hz."],
+  ["グライダーが降りて、", "A glider finds its own way down."],
+  ["三十人で、世界五位。", "Thirty engineers finish fifth in the world."],
+  ["設計から、飛行まで。", "One engineer, end to end."],
+];
+
+/** 紹介 — who I am, one line per scroll, while the sun goes down behind it. */
 export function About() {
-  const st = station("about");
-  const { prev, next } = neighbours("about");
-  const lines = useRef<HTMLDivElement>(null);
-
-  // Lines light up one at a time as they cross the middle of the screen.
-  useEffect(() => {
-    if (reducedMotion()) return;
-    return engine.onFrame((f) => {
-      const box = lines.current;
-      if (!box) return;
-      const r = box.getBoundingClientRect();
-      if (r.bottom < 0 || r.top > f.vh) return;
-      for (const el of box.children) {
-        const t = (el as HTMLElement).getBoundingClientRect().top;
-        const o = smooth(f.vh * 0.86, f.vh * 0.56, t);
-        (el as HTMLElement).style.opacity = (0.14 + 0.86 * o).toFixed(3);
-      }
-    });
-  }, []);
-
+  const ref = useRef<HTMLElement>(null);
+  useScrollVar(ref, "pin");
   return (
-    <section className="st st-about" id="about" data-station="about">
-      <StationBoard st={st} prev={{ ...prev, name: "Start" }} next={next} />
-      <div className="ab">
-        <div className="ab-lines" ref={lines}>
-          {aboutLines.map((l) => (
-            <p key={l} className="ab-line">
-              {l}
-            </p>
+    <section ref={ref} id="about" className="dusk" aria-label="About">
+      <div className="dusk__stage">
+        <span className="dusk__sun" aria-hidden="true" />
+        <div className="dusk__en">
+          {LINES.map(([, en], i) => (
+            <p key={i} style={cssVars({ "--i": i })}>{en}</p>
           ))}
-          <p className="ab-last">{aboutLast}</p>
         </div>
-
-        <div className="ab-grid">
-          <div className="ab-copy">
-            <p className="mono ab-label">The short version</p>
-            {about.map((p, i) => (
-              <p key={i}>{p}</p>
-            ))}
-          </div>
-          <dl className="ab-stats">
-            {stats.map((s) => (
-              <div key={s.label}>
-                <dt className="mono">{s.label}</dt>
-                <dd>
-                  {s.value}
-                  {s.suffix && <sup>{s.suffix}</sup>}
-                </dd>
-              </div>
-            ))}
-          </dl>
+        <div className="dusk__jp" lang="ja" aria-hidden="true">
+          {LINES.map(([jp], i) => (
+            <p key={i} style={cssVars({ "--i": i })}>{jp}</p>
+          ))}
         </div>
-
-        <p className="mono ab-foot">
-          {education.map((e) => `${e.degree.split(",")[0]} · ${e.school}`).join("   ·   ")}
-        </p>
+        <div className="dusk__about">
+          <p className="dusk__meta">Mechanical engineer · M.S. UC San Diego · San Francisco</p>
+          <p className="dusk__lede">
+            I'm <b>Sanat Pednekar</b>. I work where robotics, aerospace and embedded systems meet: ESP32 firmware, ROS2
+            manipulation, VTOL flight control, structural health monitoring. I care about machines that hold up in the real
+            world, not just in simulation. Now in San Francisco, looking for full-time roles in robotics, aerospace and hardware.
+          </p>
+        </div>
       </div>
     </section>
   );

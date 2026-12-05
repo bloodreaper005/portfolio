@@ -1,55 +1,37 @@
 import { useEffect } from "react";
-import { useLocation } from "react-router-dom";
-import { engine } from "../lib/engine";
-import { HeroFilm } from "../hero/HeroFilm";
+import { Hud } from "../components/Hud";
+import { NatsuHero } from "../hero/NatsuHero";
 import { About } from "../sections/About";
-import { Departures } from "../sections/Departures";
-import { Tickets } from "../sections/Tickets";
+import { Experience } from "../sections/Experience";
 import { Fireworks } from "../sections/Fireworks";
-import { Route } from "../sections/Route";
 import { LastTrain } from "../sections/LastTrain";
+import { Projects } from "../sections/Projects";
 import { Tomorrow } from "../sections/Tomorrow";
-import "../sections/sections.css";
+import { useReveal } from "../lib/scroll";
 
-export function Home() {
-  const { hash } = useLocation();
-
+/** One day on the Sanat line: the afternoon film, then about, experience, projects, skills, contact and tomorrow. */
+export default function Home() {
+  useReveal();
+  // arriving from a project page with /#projects: jump to it once the page has laid out
   useEffect(() => {
-    engine.reset();
-    void document.fonts?.ready.then(() => engine.refresh());
+    const id = window.location.hash.slice(1);
+    if (!id) return;
+    const t = window.setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: "auto" }), 60);
+    return () => clearTimeout(t);
   }, []);
-
-  // Arriving from a project page with /#projects (or any station id).
-  useEffect(() => {
-    const id = hash.replace("#", "");
-    if (!id) {
-      window.scrollTo(0, 0);
-      return;
-    }
-    const t = window.setTimeout(() => engine.scrollTo(id, false), 60);
-    return () => window.clearTimeout(t);
-  }, [hash]);
-
   return (
-    <main>
-      <a
-        className="skip"
-        href="#about"
-        onClick={(e) => {
-          e.preventDefault();
-          engine.scrollTo("about", false);
-        }}
-      >
-        Skip the intro
-      </a>
-      <HeroFilm />
-      <About />
-      <Departures />
-      <Tickets />
-      <Fireworks />
-      <Route />
-      <LastTrain />
-      <Tomorrow />
-    </main>
+    <>
+      <a className="skip" href="#about">Skip the intro</a>
+      <Hud />
+      <main id="top">
+        <NatsuHero />
+        <About />
+        <Experience />
+        <Projects />
+        <Fireworks />
+        <LastTrain />
+        <Tomorrow />
+      </main>
+    </>
   );
 }

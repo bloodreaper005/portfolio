@@ -1,100 +1,81 @@
 import { useEffect } from "react";
-import { Link, Navigate, useParams } from "react-router-dom";
-import { engine } from "../lib/engine";
-import { pad2 } from "../lib/color";
-import { profile, projects } from "../data";
-import "./project.css";
+import { Link, useParams } from "react-router-dom";
+import { PROJECT_JP, profile, projects } from "../data";
 
-/** One project, on its own platform. */
-export function ProjectPage() {
+/** A project, laid out like one of the line's station signs. */
+export default function ProjectPage() {
   const { slug } = useParams();
   const i = projects.findIndex((p) => p.slug === slug);
+  const p = projects[i];
 
   useEffect(() => {
-    engine.reset();
     window.scrollTo(0, 0);
-  }, [slug]);
+    document.title = p ? `${p.title} · Sanat Pednekar` : "Sanat Pednekar";
+    return () => void (document.title = "Sanat Pednekar · Mechanical engineer");
+  }, [p]);
 
-  if (i < 0) return <Navigate to="/" replace />;
-  const p = projects[i];
-  const n = projects.length;
-  const prev = projects[(i - 1 + n) % n];
-  const next = projects[(i + 1) % n];
-  const paras = (p.longDescription ?? "").split("\n").filter(Boolean);
+  if (!p) {
+    return (
+      <main className="pp pp--missing">
+        <p className="label">No such stop</p>
+        <Link className="pc__dl" to="/#projects">Back to all projects <span aria-hidden="true">→</span></Link>
+      </main>
+    );
+  }
+  const prev = projects[(i - 1 + projects.length) % projects.length];
+  const next = projects[(i + 1) % projects.length];
 
   return (
     <main className="pp">
-      <header className="pp-head">
-        <Link to="/#projects" className="mono pp-back">
-          ← All projects
-        </Link>
-        <p className="mono pp-no">
-          S03 · Project {pad2(i + 1)} of {pad2(n)}
-        </p>
-        <h1 className="pp-title">{p.title}</h1>
-        <dl className="pp-fields">
-          <div>
-            <dt className="mono">Valid</dt>
-            <dd>{p.year}</dd>
-          </div>
-          <div>
-            <dt className="mono">Class</dt>
-            <dd>{p.category}</dd>
-          </div>
-          <div>
-            <dt className="mono">Via</dt>
-            <dd>{p.tags.slice(0, 3).join(" · ")}</dd>
-          </div>
-        </dl>
+      <header className="pp__top">
+        <Link to="/#projects" className="pp__back">← All projects</Link>
+        <span className="label">Project {String(i + 1).padStart(2, "0")} of {String(projects.length).padStart(2, "0")}</span>
       </header>
 
-      <nav className="band" aria-label="More projects">
-        <Link to={`/project/${prev.slug}`}>
-          <span className="arr arr-l">←</span>
-          <b>{prev.stop}</b>
-        </Link>
-        <Link to={`/project/${next.slug}`}>
-          <span className="hide-s">Next:</span>
-          <b>{next.stop}</b>
-          <span className="arr arr-r">→</span>
-        </Link>
-      </nav>
-
-      <article className="pp-body">
-        <p className="pp-lede">{p.summary}</p>
-        {paras.map((t, k) => (
-          <p key={k}>{t}</p>
-        ))}
-        <ul className="pp-tags">
-          {p.tags.map((t) => (
-            <li key={t} className="mono">
-              {t}
-            </li>
-          ))}
-        </ul>
-        {p.photos && p.photos.length > 0 && (
-          <div className="pp-photos">
-            {p.photos.map((src, k) => (
-              <figure key={src}>
-                <img src={src} alt={`${p.title}, image ${k + 1}`} loading="lazy" />
-                <figcaption className="mono">Frame {pad2(k + 1)}</figcaption>
-              </figure>
-            ))}
-          </div>
-        )}
-        <div className="pp-end">
-          <Link to="/#projects" className="pp-cta">
-            ← Back to all projects
+      <div className="sign sign--left">
+        <div className="sign__head">
+          <p className="sign__no"><span>P{String(i + 1).padStart(2, "0")}</span><span>{p.year}</span></p>
+          <p className="sign__kana">{p.category}</p>
+          <h1 className="sign__name">
+            <span className="sign__kanji pp__kanji" lang="ja">{PROJECT_JP[p.slug]}</span>
+            <span className="sign__roman">{p.title}</span>
+          </h1>
+        </div>
+        <nav className="sign__band" aria-label="More projects">
+          <Link className="sign__prev" to={`/project/${prev.slug}`}>
+            <span className="sign__arrow" aria-hidden="true">←</span>
+            <span lang="ja">{PROJECT_JP[prev.slug]}</span>
+            <span className="sign__bandEn">{prev.stop}</span>
           </Link>
-          <a className="pp-cta pp-cta-y" href={`mailto:${profile.email}`}>
-            Talk to me about this
+          <Link className="sign__next" to={`/project/${next.slug}`}>
+            <span className="sign__bandEn">{next.stop}</span>
+            <span lang="ja">{PROJECT_JP[next.slug]}</span>
+            <span className="sign__arrow" aria-hidden="true">→</span>
+          </Link>
+        </nav>
+      </div>
+
+      <div className="pp__body">
+        <figure className="pp__photo">
+          <img src={p.photos[0]} alt="" />
+        </figure>
+        <div className="pp__text">
+          <p className="pp__lede">{p.summary}</p>
+          <p className="pp__long">{p.longDescription}</p>
+          <p className="pc__tags">{p.tags.join(" · ")}</p>
+          <a className="pc__dl" href={`mailto:${profile.email}?subject=${encodeURIComponent(p.title)}`}>
+            Talk to me about this <span aria-hidden="true">→</span>
           </a>
         </div>
-      </article>
-
-      <footer className="foot mono">
-        <span>© {new Date().getFullYear()} {profile.name}</span>
-        <span>The Sanat line · Projects</span>
+      </div>
+      {p.photos.length > 1 && (
+        <div className="pp__more">
+          {p.photos.slice(1).map((src) => <img key={src} src={src} alt="" loading="lazy" />)}
+        </div>
+      )}
+      <footer className="pp__foot">
+        <span>Sanat Pednekar · mechanical engineer</span>
+        <Link to="/#projects">The Sanat line · Projects</Link>
       </footer>
     </main>
   );

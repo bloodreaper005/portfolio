@@ -90,7 +90,7 @@ export const experiences = [
   },
   {
     title: "Team Vaayushastra",
-    role: "Materials & Inventory Head — SAE AeroDesign International",
+    role: "Materials & Inventory Head, SAE AeroDesign International",
     year: "Jun 2022 – May 2023",
     short: "Led a 30-person team to 5th globally at SAE AeroDesign 2022.",
     summary:
@@ -99,7 +99,7 @@ export const experiences = [
   },
   {
     title: "CRCE Formula Racing",
-    role: "Brakes & Suspension Head — Formula Bharat",
+    role: "Brakes & Suspension Head, Formula Bharat",
     year: "Jun 2021 – May 2022",
     short: "Hydraulic brakes from first principles, FEA, and brake-bias tuning on track.",
     summary:
@@ -242,3 +242,13 @@ export const education = [
     deva: "मुंबई",
   },
 ];
+
+/** Vertical Japanese on each card, the way natsu's summer cards carry their greeting. */
+export const PROJECT_JP: Record<string, string> = {
+  "robotic-cable-insertion": "ケーブル挿入",
+  "tilt-rotor-vtol": "垂直離着陸機",
+  "pick-and-place-robot": "ロボットアーム",
+  "powered-glider": "自律グライダー",
+  "phishing-detection": "連合学習",
+  "fingerprint-classification": "指紋分類",
+};

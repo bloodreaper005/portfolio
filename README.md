@@ -1,43 +1,38 @@
-This is the portfolio code (sanatpednekar.com).
+# sanatpednekar.com
 
-The site is "one day on a Mumbai local line": a scroll-driven intro film, then
-stations for About, Experience, Projects, Skills, Education and Contact.
-Design inspired by natsu by Alok Yadav (https://natsu-line.vercel.app/).
+Sanat Pednekar's portfolio: a mechanical engineer in San Francisco (robotics, aerospace, embedded systems).
 
-## Time of day
+A 30-second film plays as you scroll, and then the clock keeps running down the page through dusk, night and the next morning. Every section is a station on the line.
 
-The whole site follows the visitor's real local time. Their rough location comes
-from the browser's time zone (no permission prompt, nothing is sent anywhere),
-and `src/lib/sky.ts` works out the sun's height, sunrise, sunset and the moon's
-phase from it. The colours, the sun or moon in the opening scene, the lit
-windows at night and the clock all come from that.
-Idea borrowed from https://piyushkasle.dev/.
+## Stations
 
-Preview any time of day by adding one of these to the URL:
+| Station | Section | File |
+|---|---|---|
+| 午後 Afternoon | the film | `src/hero/NatsuHero.tsx` |
+| 紹介 About | one line per scroll | `src/sections/About.tsx` |
+| 経歴 Experience | departure board, click to open | `src/sections/Experience.tsx` |
+| 作品 Projects | postcards, drag along the line | `src/sections/Projects.tsx` |
+| 技術 Skills | fireworks | `src/sections/Fireworks.tsx` |
+| 終電 Contact | the last train | `src/sections/LastTrain.tsx` |
+| 明日 Tomorrow | dawn | `src/sections/Tomorrow.tsx` |
 
-    ?at=21:30
-    ?sky=dawn   ?sky=morning   ?sky=noon   ?sky=golden   ?sky=dusk   ?sky=night
+Project pages live at `/project/<slug>` (`src/pages/ProjectPage.tsx`).
 
-## Where to change things
+## Editing
 
-- `src/data.ts`: all the words. Profile, hero lines, experience, projects, skills, education.
-- `src/stations.ts`: station names and subtitles.
-- `src/lib/sky.ts`: the sky colours for each height of the sun.
-- `public/Sanat_Pednekar_Resume.pdf`: put your resume here so the Resume links work.
+- Experience, projects, skills, education, email and resume link: `src/data.ts`
+- Signal words over the traffic light: `SIGNALS` in `src/hero/config.ts`
+- Station names and times: `src/stations.ts`
+- Words written in fireworks: `WORDS` in `src/sections/Fireworks.tsx`
 
-Code map: `src/hero/` (the opening film), `src/sections/` (one file per station),
-`src/lib/engine.ts` (scroll), `src/lib/sky.ts` (time of day), `src/lib/sound.ts` (all sound is
-generated in the browser, no audio files), `src/lib/fireworks.ts` (skills canvas).
+## Run it
 
-## Run it locally
+```bash
+npm install
+npm run dev      # http://localhost:5173
+npm run build    # dist/
+```
 
-    npm install
-    npm run dev
+## Footage
 
-## Publish
-
-    git add .
-    git commit -m "commit message"
-    git push
-
-This builds everything and auto-updates the live site.
+The film is three generated scenes joined together (`public/frames`, 363 WebP frames). The middle scene (signal, crossing, bike ride) comes from flowwall.ai and carries their watermark. Get the creator's permission or swap in your own footage before treating it as yours: put a new video at `source/film.mp4` and run `npm run frames`.

@@ -1,182 +1,97 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
-import { engine } from "../lib/engine";
-import { sound } from "../lib/sound";
-import { hhmm, sky } from "../lib/sky";
-import { useSound, useStation } from "../lib/hooks";
-import { STATIONS, station } from "../stations";
+import { day, measureAnchors, tickDay } from "../day";
+import { sound } from "../hero/sound";
+import { onFrame } from "../lib/scroll";
+import { STATIONS, fmtClock } from "../stations";
 import { profile } from "../data";
 
-/** A clock that shows the visitor's real local time, updated every second. */
-export function LiveTime({ className }: { className?: string }) {
-  const ref = useRef<HTMLSpanElement>(null);
-  useEffect(
-    () =>
-      sky.onTick((s) => {
-        const t = hhmm(s.now);
-        if (ref.current && ref.current.textContent !== t) ref.current.textContent = t;
-      }),
-    [],
-  );
-  return (
-    <span ref={ref} className={className}>
-      {hhmm(sky.state.now)}
-    </span>
-  );
-}
-
+/**
+ * The clock above the whole page. Sun by day, moon by night, sun again at dawn;
+ * the temperature drops with the evening. White over the film, sky ink everywhere else.
+ */
 export function Hud() {
-  const loc = useLocation();
-  const nav = useNavigate();
-  const home = !loc.pathname.startsWith("/project/");
-  const { id } = useStation();
-  const on = useSound();
-  const [open, setOpen] = useState(false);
-  const eventRef = useRef<HTMLSpanElement>(null);
-  const bodyRef = useRef<SVGGElement>(null);
-  const sunRef = useRef<SVGGElement>(null);
-  const moonRef = useRef<SVGGElement>(null);
-  const menuRef = useRef<HTMLDivElement>(null);
-
-  const cur = home ? station(id) ?? STATIONS[0] : station("projects");
-
-  // Sun by day, moon by night, on the little arc; plus the next sunrise or sunset where you are.
-  useEffect(
-    () =>
-      sky.onTick((s) => {
-        const prog = s.up ? s.dayProg : s.nightProg;
-        const a = Math.PI * (1 - prog);
-        bodyRef.current?.setAttribute("transform", `translate(${(52 + 40 * Math.cos(a)).toFixed(1)} ${(44 - 38 * Math.sin(a)).toFixed(1)})`);
-        sunRef.current?.setAttribute("opacity", s.up ? "1" : "0");
-        moonRef.current?.setAttribute("opacity", s.up ? "0" : "1");
-        const ev = s.next ? `${s.next.kind} ${hhmm(s.next.at)}` : "";
-        if (eventRef.current && eventRef.current.textContent !== ev) eventRef.current.textContent = ev;
-      }),
-    [],
-  );
-
-  // A soft platform chime when you arrive at a new station (only if sound is on).
-  const prevId = useRef(id);
-  useEffect(() => {
-    if (prevId.current !== id) {
-      prevId.current = id;
-      if (id !== "departure") sound.chime();
-    }
-  }, [id]);
+  const hudRef = useRef<HTMLElement>(null);
+  const clockRef = useRef<HTMLSpanElement>(null);
+  const tempRef = useRef<HTMLSpanElement>(null);
+  const bodyRef = useRef<HTMLSpanElement>(null);
+  const stRef = useRef<HTMLSpanElement>(null);
+  const [soundOn, setSoundOn] = useState(false);
 
   useEffect(() => {
-    if (!open) return;
-    const close = (e: Event) => {
-      if (e instanceof KeyboardEvent && e.key !== "Escape") return;
-      if (e instanceof MouseEvent && menuRef.current?.contains(e.target as Node)) return;
-      setOpen(false);
-    };
-    window.addEventListener("keydown", close);
-    window.addEventListener("pointerdown", close);
+    measureAnchors();
+    const re = () => measureAnchors();
+    window.addEventListener("resize", re);
+    const ro = new ResizeObserver(re);
+    ro.observe(document.body);
+    document.fonts?.ready.then(re).catch(() => {});
+
+    let lastClock = "", lastSt = -1, lastMode = "", lastBody = "";
+    const off = onFrame(() => {
+      tickDay();
+      const m = day.min;
+      const clock = fmtClock(m);
+      if (clock !== lastClock) {
+        lastClock = clock;
+        clockRef.current!.textContent = clock;
+        const temp = m <= 1130 ? 34 - ((m - 760) / 370) * 7 : 27 - ((m - 1130) / 640) * 5;
+        tempRef.current!.textContent = `${Math.round(temp)}°`;
+      }
+      if (day.station !== lastSt) {
+        lastSt = day.station;
+        const s = STATIONS[day.station];
+        stRef.current!.innerHTML = `<span lang="ja">${s.kanji}</span> ${s.en}`;
+      }
+      const mode = day.heroActive && day.heroCh < 5 ? "film" : "day";
+      if (mode !== lastMode) {
+        lastMode = mode;
+        hudRef.current!.dataset.mode = mode;
+      }
+
+      // sun 12:40 → 19:10, moon 19:40 → 05:00, sun again from 05:05
+      let k = 0, body = "sun";
+      if (m < 1165) k = (m - 760) / 390;
+      else if (m < 1745) { body = "moon"; k = (m - 1180) / 560; }
+      else k = (m - 1745) / 240;
+      k = Math.min(1, Math.max(0, k));
+      const a = Math.PI * (1 - k);
+      const el = bodyRef.current!;
+      el.style.transform = `translate(${(Math.cos(a) * 0.5 + 0.5) * 100}%, ${(1 - Math.sin(a)) * 100}%)`;
+      el.style.opacity = String(body === "moon" ? Math.min(1, (m - 1180) / 20, (1745 - m) / 15) : m < 1165 ? Math.min(1, (1165 - m) / 15) : Math.min(1, (m - 1745) / 10));
+      if (body !== lastBody) {
+        lastBody = body;
+        el.dataset.body = body;
+      }
+      sound.ambient(m, day.heroActive);
+    });
     return () => {
-      window.removeEventListener("keydown", close);
-      window.removeEventListener("pointerdown", close);
+      off();
+      ro.disconnect();
+      window.removeEventListener("resize", re);
     };
-  }, [open]);
+  }, []);
 
-  const go = (sid: string) => {
-    setOpen(false);
-    if (home) engine.scrollTo(sid === "departure" ? "top" : sid);
-    else nav(sid === "departure" ? "/" : `/#${sid}`);
-  };
+  const toggle = async () => setSoundOn(await sound.toggle());
 
   return (
-    <div className="hud">
-      <div className="hud-left" ref={menuRef}>
-        <Link to="/" className="logo" aria-label={`${profile.name}, home`} onClick={() => home && engine.scrollTo("top")}>
-          <span className="logo-glyph" aria-hidden="true" lang="mr">
-            स
-          </span>
-          <span className="logo-word">sanat</span>
-        </Link>
-        <button type="button" className="hud-station" aria-expanded={open} aria-haspopup="true" onClick={() => setOpen((v) => !v)}>
-          <span className="lbl">{cur.no}</span>
-          <b>{cur.name}</b>
-          <span className="chev" aria-hidden="true">
-            ▾
-          </span>
-        </button>
-        {open && (
-          <div className="route" role="menu" aria-label="Stations">
-            <ol>
-              {STATIONS.map((s) => (
-                <li key={s.id} className={s.id === cur.id ? "on" : ""}>
-                  <button type="button" role="menuitem" className="route-item" onClick={() => go(s.id)}>
-                    <span className="dot" aria-hidden="true" />
-                    <span>{s.id === "departure" ? "Start" : s.name}</span>
-                    <small>{s.no}</small>
-                  </button>
-                </li>
-              ))}
-            </ol>
-            <a className="route-resume route-item" role="menuitem" href={profile.resume} target="_blank" rel="noopener">
-              <span className="dot" aria-hidden="true" style={{ borderStyle: "dashed" }} />
-              <span>Resume (PDF)</span>
-              <small>↓</small>
-            </a>
-          </div>
-        )}
-      </div>
-
-      <svg className="hud-arc" viewBox="0 0 104 50" aria-hidden="true">
-        <path d="M12 44 A40 38 0 0 1 92 44" fill="none" stroke="var(--faint)" strokeWidth="1" />
-        <g ref={bodyRef} transform="translate(12 44)">
-          <g ref={sunRef}>
-            <circle r="9" fill="#ffd27a" opacity="0.28" />
-            <circle r="4" fill="#ffcf5e" />
-          </g>
-          <g ref={moonRef} opacity="0">
-            <circle r="4.2" fill="#f3ecd9" />
-            <circle r="3.6" cx="2" cy="-1.4" fill="var(--sky-top)" />
-          </g>
-        </g>
-      </svg>
-
-      <div className="hud-right">
-        <span className="clock-wrap" aria-label="Your local time">
-          <LiveTime className="clock" />
-        </span>
-        <span className="temp" ref={eventRef} />
-        <button type="button" className="snd" aria-pressed={on} onClick={() => sound.toggle()}>
-          <span className="snd-bars" aria-hidden="true">
-            <i />
-            <i />
-            <i />
-            <i />
-          </span>
-          <span className="snd-label">Sound {on ? "on" : "off"}</span>
-          <span className="sr-only">{on ? "Turn sound off" : "Turn sound on"}</span>
-        </button>
-        <a className="hud-resume mono" href={profile.resume} target="_blank" rel="noopener">
-          Resume
+    <header ref={hudRef} className="hud" data-mode="film">
+      <span className="hud__left">
+        <a className="hud__brand" href="#top" aria-label="Sanat Pednekar, back to the start">
+          <span>Sanat Pednekar</span>
         </a>
-      </div>
-    </div>
-  );
-}
-
-/** Dots down the right edge, one per station. */
-export function LineMap() {
-  const loc = useLocation();
-  const { id } = useStation();
-  if (loc.pathname.startsWith("/project/")) return null;
-  return (
-    <nav className="lmap" aria-label="Jump to station">
-      <ol>
-        {STATIONS.map((s) => (
-          <li key={s.id}>
-            <button type="button" className={s.id === id ? "on" : ""} onClick={() => engine.scrollTo(s.id === "departure" ? "top" : s.id)} aria-label={s.id === "departure" ? "Start" : s.name}>
-              <span>{s.id === "departure" ? "Start" : s.name}</span>
-              <i />
-            </button>
-          </li>
-        ))}
-      </ol>
-    </nav>
+        <span ref={stRef} className="hud__station"><span lang="ja">午後</span> Afternoon</span>
+      </span>
+      <span className="hud__sky" aria-hidden="true">
+        <span className="hud__arc"><span ref={bodyRef} className="hud__body" data-body="sun" /></span>
+      </span>
+      <span className="hud__right">
+        <span className="hud__clock" ref={clockRef}>12:40</span>
+        <span className="hud__temp" ref={tempRef}>34°</span>
+        <a className="hud__resume" href={profile.resume} target="_blank" rel="noreferrer">Resume</a>
+        <button className={`hud__sound ${soundOn ? "is-on" : ""}`} onClick={toggle} aria-pressed={soundOn}>
+          <span className="hud__eq" aria-hidden="true"><i /><i /><i /><i /></span>
+          {soundOn ? "Sound" : "Sound off"}
+        </button>
+      </span>
+    </header>
   );
 }

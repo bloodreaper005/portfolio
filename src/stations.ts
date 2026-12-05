@@ -1,29 +1,29 @@
-/*
- * The stops on the line, in page order.
- * (The colours aren't set here any more: they follow the visitor's real
- * time of day. See src/lib/sky.ts.)
- */
+/** The Sanat line: every section of the page is a station, and the whole page is one day. */
 export type Station = {
   id: string;
-  no: string;
-  name: string;
-  sub: string;
-  note: string;
+  kanji: string;
+  kana: string;
+  romaji: string;
+  en: string;
+  /** minutes since midnight of day one (past 1440 = the next morning) */
+  min: number;
 };
 
 export const STATIONS: Station[] = [
-  { id: "departure", no: "S00", name: "Departure", sub: "Platform 1", note: "your local time" },
-  { id: "about", no: "S01", name: "About", sub: "Who I am", note: "the short version" },
-  { id: "experience", no: "S02", name: "Experience", sub: "Departures", note: "five so far" },
-  { id: "projects", no: "S03", name: "Projects", sub: "Tickets", note: "six of them" },
-  { id: "skills", no: "S04", name: "Skills", sub: "Fireworks", note: "click to light one" },
-  { id: "education", no: "S05", name: "Education", sub: "The line", note: "Mumbai to San Diego" },
-  { id: "contact", no: "S06", name: "Contact", sub: "Last train", note: "let's talk" },
-  { id: "tomorrow", no: "S07", name: "Tomorrow", sub: "First train", note: "back to the start" },
+  { id: "top", kanji: "午後", kana: "ごご", romaji: "Gogo", en: "Afternoon", min: 760 },
+  { id: "about", kanji: "紹介", kana: "しょうかい", romaji: "Shōkai", en: "About", min: 1130 },
+  { id: "experience", kanji: "経歴", kana: "けいれき", romaji: "Keireki", en: "Experience", min: 1170 },
+  { id: "projects", kanji: "作品", kana: "さくひん", romaji: "Sakuhin", en: "Projects", min: 1230 },
+  { id: "skills", kanji: "技術", kana: "ぎじゅつ", romaji: "Gijutsu", en: "Skills", min: 1260 },
+  { id: "contact", kanji: "終電", kana: "しゅうでん", romaji: "Shūden", en: "Contact", min: 1439 },
+  { id: "ashita", kanji: "明日", kana: "あした", romaji: "Ashita", en: "Tomorrow", min: 1740 },
 ];
 
-export const station = (id: string) => STATIONS.find((s) => s.id === id)!;
-export const neighbours = (id: string) => {
-  const i = STATIONS.findIndex((s) => s.id === id);
-  return { prev: STATIONS[i - 1], next: STATIONS[i + 1] };
-};
+export const DAY_END = 1770; // 05:30, the first train
+
+export const stationById = (id: string) => STATIONS.find((s) => s.id === id)!;
+
+export function fmtClock(min: number) {
+  const m = Math.round(min) % 1440;
+  return `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+}
