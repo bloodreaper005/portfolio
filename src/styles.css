@@ -621,3 +621,8 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   .ed__stop { padding-top: 0; }
   .ed__dot { left: -34px; top: 4px; }
 }
+
+/* about: each line is its own point, so give it a solid bullet (the closing line stays plain) */
+.dusk__en p:not(:last-child) { position: relative; padding-left: 1.05em; margin-bottom: 0.28em; }
+.dusk__en p:not(:last-child)::before { content: ""; position: absolute; left: 0.1em; top: 0.5em; width: 0.38em; height: 0.38em; border-radius: 50%; background: var(--line); }
+.dusk__en p:last-child { margin-top: 0.6em; }
