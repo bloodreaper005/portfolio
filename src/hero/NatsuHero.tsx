@@ -298,7 +298,7 @@ export function NatsuHero() {
 
         {/* 06 · Golden hour — the train pulls into the first station of the evening */}
         <div className="b6">
-          <StationSign id="about" align="center" prevHref="#top" nextHref="#about" nextLabel={{ kanji: "経歴", en: "Next: Experience", arrow: "↓" }} />
+          <StationSign id="about" align="center" prevHref="#top" nextHref="#about" nextLabel={{ kanji: "学歴", en: "Next: Education", arrow: "↓" }} />
         </div>
 
         {/* chapter + progress */}

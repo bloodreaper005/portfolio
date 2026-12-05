@@ -49,7 +49,8 @@ const lum = ([r, g, b]: number[]) => (0.2126 * r + 0.7152 * g + 0.0722 * b) / 25
 export function inkFor(min: number, sky: number[]) {
   const dark = min < 1440 ? [58, 29, 18] : [19, 35, 59];
   const light = [246, 239, 229];
-  const x = Math.min(1, Math.max(0, (lum(sky) - 0.3) / 0.12));
+  // a short crossover, so the ink never sits halfway between dark and light on a mid-tone sky
+  const x = Math.min(1, Math.max(0, (lum(sky) - 0.4) / 0.03));
   const k = x * x * (3 - 2 * x);
   return light.map((v, i) => v + (dark[i] - v) * k);
 }

@@ -12,7 +12,8 @@ export type Station = {
 export const STATIONS: Station[] = [
   { id: "top", kanji: "午後", kana: "ごご", romaji: "Gogo", en: "Afternoon", min: 760 },
   { id: "about", kanji: "紹介", kana: "しょうかい", romaji: "Shōkai", en: "About", min: 1130 },
-  { id: "experience", kanji: "経歴", kana: "けいれき", romaji: "Keireki", en: "Experience", min: 1170 },
+  { id: "education", kanji: "学歴", kana: "がくれき", romaji: "Gakureki", en: "Education", min: 1150 },
+  { id: "experience", kanji: "経歴", kana: "けいれき", romaji: "Keireki", en: "Experience", min: 1180 },
   { id: "projects", kanji: "作品", kana: "さくひん", romaji: "Sakuhin", en: "Projects", min: 1230 },
   { id: "skills", kanji: "技術", kana: "ぎじゅつ", romaji: "Gijutsu", en: "Skills", min: 1260 },
   { id: "contact", kanji: "終電", kana: "しゅうでん", romaji: "Shūden", en: "Contact", min: 1439 },

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { StationSign } from "../components/StationSign";
-import { experiences, education } from "../data";
+import { experiences } from "../data";
 
 type Row = { year: string; jp: string; en: string; title: string; role: string; when: string; note: string; summary: string; tags: string[] };
 
@@ -21,16 +21,10 @@ const EN: Record<string, string> = {
 
 const yearOf = (s: string) => (s.match(/\d{4}/) ?? [""])[0];
 
-const ROWS: Row[] = [
-  ...experiences.map((e) => ({
-    year: yearOf(e.year), jp: JP[e.title] ?? "経歴", en: EN[e.title] ?? e.title.toUpperCase(),
-    title: e.title, role: e.role, when: e.year, note: e.short, summary: e.summary, tags: e.tags,
-  })),
-  ...education.map((e) => ({
-    year: yearOf(e.period), jp: e.school.startsWith("UC") ? "大学院" : "大学", en: e.school.toUpperCase(),
-    title: e.school, role: e.degree, when: e.period, note: `${e.degree}. ${e.location}.`, summary: "", tags: [],
-  })),
-].sort((a, b) => Number(b.year) - Number(a.year));
+const ROWS: Row[] = experiences.map((e) => ({
+  year: yearOf(e.year), jp: JP[e.title] ?? "経歴", en: EN[e.title] ?? e.title.toUpperCase(),
+  title: e.title, role: e.role, when: e.year, note: e.short, summary: e.summary, tags: e.tags,
+}));
 
 const KATA = "アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワン";
 const LATIN = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
