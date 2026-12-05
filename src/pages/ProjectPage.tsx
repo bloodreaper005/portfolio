@@ -3,7 +3,6 @@ import { Link, Navigate, useParams } from "react-router-dom";
 import { engine } from "../lib/engine";
 import { pad2 } from "../lib/color";
 import { profile, projects } from "../data";
-import { PROJECT_LOOK } from "../stations";
 import "./project.css";
 
 /** One project, on its own platform. */
@@ -12,9 +11,8 @@ export function ProjectPage() {
   const i = projects.findIndex((p) => p.slug === slug);
 
   useEffect(() => {
-    engine.setFixed(PROJECT_LOOK);
+    engine.reset();
     window.scrollTo(0, 0);
-    return () => engine.setFixed(null);
   }, [slug]);
 
   if (i < 0) return <Navigate to="/" replace />;

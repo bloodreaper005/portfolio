@@ -1,8 +1,9 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef } from "react";
-import { clock, reducedMotion } from "../lib/color";
+import { reducedMotion } from "../lib/color";
+import { hhmm, PHASE_LABEL, sky } from "../lib/sky";
 import { hero } from "../data";
 
-export type BoardApi = { update: (vis: number, time: number) => void };
+export type BoardApi = { update: (vis: number) => void };
 
 /**
  * The hanging LED train indicator you find on every Mumbai platform:
@@ -13,23 +14,30 @@ export const IndicatorBoard = forwardRef<BoardApi>(function IndicatorBoard(_, re
   const wrap = useRef<HTMLDivElement>(null);
   const swing = useRef<HTMLDivElement>(null);
   const time = useRef<HTMLSpanElement>(null);
+  const label = useRef<HTMLParagraphElement>(null);
   const vis = useRef(1);
-  const last = useRef("");
 
   useImperativeHandle(
     ref,
     () => ({
-      update(v, t) {
+      update(v) {
         vis.current = v;
         wrap.current?.style.setProperty("--vis", v.toFixed(3));
         if (wrap.current) wrap.current.style.visibility = v < 0.01 ? "hidden" : "visible";
-        const txt = clock(t);
-        if (txt !== last.current && time.current) {
-          last.current = txt;
-          time.current.textContent = txt;
-        }
       },
     }),
+    [],
+  );
+
+  // The board shows the visitor's own time, and says what part of the day it is where they are.
+  useEffect(
+    () =>
+      sky.onTick((s) => {
+        const t = hhmm(s.now);
+        if (time.current && time.current.textContent !== t) time.current.textContent = t;
+        const l = `${PHASE_LABEL[s.phase]} where you are${s.place.city ? ` · ${s.place.city}` : ""}`;
+        if (label.current && label.current.textContent !== l) label.current.textContent = l;
+      }),
     [],
   );
 
@@ -78,7 +86,7 @@ export const IndicatorBoard = forwardRef<BoardApi>(function IndicatorBoard(_, re
             <div className="ib-screen">
               <div className="ib-row1">
                 <span className="led ib-time" ref={time}>
-                  06:40
+                  {hhmm(sky.state.now)}
                 </span>
                 <span className="led ib-dest">{hero.board.dest}</span>
                 <span className="led ib-fs">F</span>
@@ -92,7 +100,9 @@ export const IndicatorBoard = forwardRef<BoardApi>(function IndicatorBoard(_, re
               </div>
             </div>
           </div>
-          <p className="mono ib-label">Platform 1 · Fast local · 12 cars</p>
+          <p className="mono ib-label" ref={label}>
+            Platform 1 · Fast local · 12 cars
+          </p>
         </div>
       </div>
     </div>

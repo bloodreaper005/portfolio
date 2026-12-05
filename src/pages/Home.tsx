@@ -1,7 +1,6 @@
 import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
 import { engine } from "../lib/engine";
-import { STATIONS } from "../stations";
 import { HeroFilm } from "../hero/HeroFilm";
 import { About } from "../sections/About";
 import { Departures } from "../sections/Departures";
@@ -16,8 +15,7 @@ export function Home() {
   const { hash } = useLocation();
 
   useEffect(() => {
-    engine.setFixed(null);
-    engine.define(STATIONS);
+    engine.reset();
     void document.fonts?.ready.then(() => engine.refresh());
   }, []);
 

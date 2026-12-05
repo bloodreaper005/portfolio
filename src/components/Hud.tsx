@@ -1,27 +1,28 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { engine } from "../lib/engine";
-import { clock } from "../lib/color";
 import { sound } from "../lib/sound";
+import { hhmm, sky } from "../lib/sky";
 import { useSound, useStation } from "../lib/hooks";
 import { STATIONS, station } from "../stations";
 import { profile } from "../data";
 
-const SUNRISE = 6 * 60;
-const SUNSET = 18 * 60 + 45;
-
-/** Position on the little sun/moon arc for a given time of day. */
-function arcPos(t: number) {
-  const m = ((t % 1440) + 1440) % 1440;
-  const day = m >= SUNRISE && m < SUNSET;
-  let f: number;
-  if (day) f = (m - SUNRISE) / (SUNSET - SUNRISE);
-  else {
-    const n = m >= SUNSET ? m - SUNSET : m + 1440 - SUNSET;
-    f = n / (1440 - (SUNSET - SUNRISE));
-  }
-  const a = Math.PI * (1 - f);
-  return { x: 52 + 40 * Math.cos(a), y: 44 - 38 * Math.sin(a), day };
+/** A clock that shows the visitor's real local time, updated every second. */
+export function LiveTime({ className }: { className?: string }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  useEffect(
+    () =>
+      sky.onTick((s) => {
+        const t = hhmm(s.now);
+        if (ref.current && ref.current.textContent !== t) ref.current.textContent = t;
+      }),
+    [],
+  );
+  return (
+    <span ref={ref} className={className}>
+      {hhmm(sky.state.now)}
+    </span>
+  );
 }
 
 export function Hud() {
@@ -31,29 +32,25 @@ export function Hud() {
   const { id } = useStation();
   const on = useSound();
   const [open, setOpen] = useState(false);
-  const clockRef = useRef<HTMLSpanElement>(null);
-  const tempRef = useRef<HTMLSpanElement>(null);
+  const eventRef = useRef<HTMLSpanElement>(null);
   const bodyRef = useRef<SVGGElement>(null);
   const sunRef = useRef<SVGGElement>(null);
   const moonRef = useRef<SVGGElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
-  const last = useRef("");
 
   const cur = home ? station(id) ?? STATIONS[0] : station("projects");
 
+  // Sun by day, moon by night, on the little arc; plus the next sunrise or sunset where you are.
   useEffect(
     () =>
-      engine.onFrame((f) => {
-        const txt = clock(f.time);
-        if (clockRef.current && txt !== last.current) {
-          last.current = txt;
-          clockRef.current.textContent = txt;
-          const p = arcPos(f.time);
-          bodyRef.current?.setAttribute("transform", `translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})`);
-          sunRef.current?.setAttribute("opacity", p.day ? "1" : "0");
-          moonRef.current?.setAttribute("opacity", p.day ? "0" : "1");
-        }
-        if (tempRef.current) tempRef.current.textContent = `${Math.round(f.temp)}°`;
+      sky.onTick((s) => {
+        const prog = s.up ? s.dayProg : s.nightProg;
+        const a = Math.PI * (1 - prog);
+        bodyRef.current?.setAttribute("transform", `translate(${(52 + 40 * Math.cos(a)).toFixed(1)} ${(44 - 38 * Math.sin(a)).toFixed(1)})`);
+        sunRef.current?.setAttribute("opacity", s.up ? "1" : "0");
+        moonRef.current?.setAttribute("opacity", s.up ? "0" : "1");
+        const ev = s.next ? `${s.next.kind} ${hhmm(s.next.at)}` : "";
+        if (eventRef.current && eventRef.current.textContent !== ev) eventRef.current.textContent = ev;
       }),
     [],
   );
@@ -84,7 +81,7 @@ export function Hud() {
 
   const go = (sid: string) => {
     setOpen(false);
-    if (home) engine.scrollTo(sid);
+    if (home) engine.scrollTo(sid === "departure" ? "top" : sid);
     else nav(sid === "departure" ? "/" : `/#${sid}`);
   };
 
@@ -112,7 +109,7 @@ export function Hud() {
                   <button type="button" role="menuitem" className="route-item" onClick={() => go(s.id)}>
                     <span className="dot" aria-hidden="true" />
                     <span>{s.id === "departure" ? "Start" : s.name}</span>
-                    <small>{clock(s.looks[0].time)}</small>
+                    <small>{s.no}</small>
                   </button>
                 </li>
               ))}
@@ -141,12 +138,10 @@ export function Hud() {
       </svg>
 
       <div className="hud-right">
-        <span className="clock" ref={clockRef} aria-label="Time on the line">
-          06:40
+        <span className="clock-wrap" aria-label="Your local time">
+          <LiveTime className="clock" />
         </span>
-        <span className="temp" ref={tempRef}>
-          26°
-        </span>
+        <span className="temp" ref={eventRef} />
         <button type="button" className="snd" aria-pressed={on} onClick={() => sound.toggle()}>
           <span className="snd-bars" aria-hidden="true">
             <i />

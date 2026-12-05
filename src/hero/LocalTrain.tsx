@@ -26,8 +26,8 @@ function Coach({ i }: { i: number }) {
       {/* windows with horizontal bars */}
       {windows.map((wx) => (
         <g key={wx}>
-          <rect x={wx} y="78" width="66" height="74" rx="7" fill="#1a2030" />
-          <rect x={wx + 4} y="82" width="20" height="66" rx="4" fill="#2c3550" opacity="0.7" />
+          <rect x={wx} y="78" width="66" height="74" rx="7" style={{ fill: "var(--win, #1a2030)" }} />
+          <rect x={wx + 4} y="82" width="20" height="66" rx="4" fill="#2c3550" className="lt-glare" />
           {[96, 112, 128].map((by) => (
             <rect key={by} x={wx} y={by} width="66" height="3.5" fill="#b4bac2" />
           ))}
@@ -70,7 +70,7 @@ function Coach({ i }: { i: number }) {
       {/* driver's cab at the front */}
       {cab && (
         <g>
-          <rect x="16" y="70" width="86" height="88" rx="10" fill="#1a2030" />
+          <rect x="16" y="70" width="86" height="88" rx="10" style={{ fill: "var(--win, #1a2030)" }} />
           <path d="M22 76 L60 76 L30 150 L22 150 Z" fill="#3b4664" opacity="0.6" />
           <rect x="22" y="48" width="74" height="16" rx="3" fill="#0d0e11" />
           <text x="59" y="61" textAnchor="middle" fontFamily="var(--mono)" fontSize="12" fill="#ffb547">

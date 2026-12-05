@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { BrowserRouter, MemoryRouter, Route, Routes } from "react-router-dom";
 import { engine } from "./lib/engine";
+import { sky } from "./lib/sky";
 import { Sky } from "./components/Sky";
 import { Hud, LineMap } from "./components/Hud";
 import { Home } from "./pages/Home";
@@ -12,6 +13,7 @@ const Router = import.meta.env.VITE_ROUTER === "memory" ? MemoryRouter : Browser
 function App() {
   useEffect(() => {
     if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+    sky.start();
     engine.start();
     return () => engine.stop();
   }, []);

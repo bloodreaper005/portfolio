@@ -14,7 +14,10 @@ type Part = {
 };
 type Rocket = { sx: number; sy: number; tx: number; ty: number; t: number; dur: number; word: string; c: string };
 
-const COLORS = ["#ffb547", "#ff8a9a", "#8fd0ff", "#b7f0c6", "#ffe38a", "#f6efe0", "#c8a8ff"];
+const NIGHT_COLORS = ["#ffb547", "#ff8a9a", "#8fd0ff", "#b7f0c6", "#ffe38a", "#f6efe0", "#c8a8ff"];
+// By day, glowing light can't be seen, so the sparks are drawn in deep inks instead.
+const DAY_COLORS = ["#d9480f", "#c2255c", "#1864ab", "#2b8a3e", "#e67700", "#6741d9", "#0b7285"];
+const isNight = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--night")) >= 0.5;
 
 export function createFireworks(canvas: HTMLCanvasElement, host: HTMLElement, font: string) {
   const ctx = canvas.getContext("2d");
@@ -26,6 +29,7 @@ export function createFireworks(canvas: HTMLCanvasElement, host: HTMLElement, fo
   let raf = 0;
   let last = 0;
   let ci = 0;
+  let glow = true;
   const off = document.createElement("canvas");
   const oc = off.getContext("2d", { willReadFrequently: true });
 
@@ -77,7 +81,8 @@ export function createFireworks(canvas: HTMLCanvasElement, host: HTMLElement, fo
     for (let i = 0; i < 110; i++) {
       const a = Math.random() * Math.PI * 2;
       const sp = 90 + Math.random() * 300;
-      parts.push({ x: cx, y: cy, sx: cx, sy: cy, tx: 0, ty: 0, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, t: 0, life: 0.9 + Math.random() * 0.9, delay: 0, c: Math.random() < 0.3 ? "#fff6e0" : r.c, form: false, seed: 0 });
+      const spark = glow && Math.random() < 0.3 ? "#fff6e0" : r.c;
+      parts.push({ x: cx, y: cy, sx: cx, sy: cy, tx: 0, ty: 0, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, t: 0, life: 0.9 + Math.random() * 0.9, delay: 0, c: spark, form: false, seed: 0 });
     }
     sound.burst();
   }
@@ -114,15 +119,15 @@ export function createFireworks(canvas: HTMLCanvasElement, host: HTMLElement, fo
   function draw() {
     if (!ctx) return;
     ctx.clearRect(0, 0, W, H);
-    ctx.globalCompositeOperation = "lighter";
+    ctx.globalCompositeOperation = glow ? "lighter" : "source-over";
     for (const r of rockets) {
       const k = r.t / r.dur;
       const e = 1 - Math.pow(1 - k, 2);
       const x = r.sx + (r.tx - r.sx) * e;
       const y = r.sy + (r.ty - r.sy) * e;
       const grad = ctx.createLinearGradient(x, y, x, y + 70);
-      grad.addColorStop(0, "rgba(255,236,200,0.95)");
-      grad.addColorStop(1, "rgba(255,180,90,0)");
+      grad.addColorStop(0, glow ? "rgba(255,236,200,0.95)" : "rgba(120,60,20,0.85)");
+      grad.addColorStop(1, glow ? "rgba(255,180,90,0)" : "rgba(120,60,20,0)");
       ctx.strokeStyle = grad;
       ctx.lineWidth = 2;
       ctx.beginPath();
@@ -139,7 +144,7 @@ export function createFireworks(canvas: HTMLCanvasElement, host: HTMLElement, fo
       if (a <= 0) continue;
       ctx.globalAlpha = Math.min(1, a);
       ctx.fillStyle = p.c;
-      const s = p.form ? 2.1 : 1.6;
+      const s = p.form ? (glow ? 2.1 : 2.4) : 1.6;
       ctx.fillRect(p.x - s / 2, p.y - s / 2, s, s);
     }
     ctx.globalAlpha = 1;
@@ -163,7 +168,9 @@ export function createFireworks(canvas: HTMLCanvasElement, host: HTMLElement, fo
     resize,
     launch(x: number, y: number, word: string) {
       if (!W) resize();
-      const c = COLORS[ci++ % COLORS.length];
+      glow = isNight();
+      const palette = glow ? NIGHT_COLORS : DAY_COLORS;
+      const c = palette[ci++ % palette.length];
       const ty = Math.min(y, H * 0.5);
       rockets.push({ sx: x + (Math.random() - 0.5) * 80, sy: H + 10, tx: x, ty: Math.max(H * 0.14, ty), t: 0, dur: 0.85 + Math.random() * 0.25, word, c });
       sound.launch();

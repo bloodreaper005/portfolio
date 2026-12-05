@@ -1,6 +1,6 @@
 import { useLocation, useNavigate } from "react-router-dom";
 import { engine } from "../lib/engine";
-import { clock } from "../lib/color";
+import { LiveTime } from "./Hud";
 import type { Station } from "../stations";
 
 type Stop = Pick<Station, "id" | "name" | "sub">;
@@ -44,7 +44,7 @@ export function StationBoard({ st, prev, next, nextUp, as = "h2" }: { st: Statio
     <>
       <header className="sb">
         <p className="sb-no">
-          {st.no} {clock(st.looks[0].time)}
+          {st.no} <LiveTime />
         </p>
         <div className="sb-tw">
           <H className="sb-title">{st.name}</H>

@@ -1,15 +1,9 @@
-import { forwardRef, useImperativeHandle, useMemo, useRef } from "react";
-import { clamp, css, hex, mix, rng } from "../lib/color";
+import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef } from "react";
+import { rng } from "../lib/color";
 import type { Frame } from "../lib/engine";
+import { moonPath, sky } from "../lib/sky";
 
 export type SceneryApi = { update: (p: number, vis: number[], f: Frame) => void };
-
-const SUN_HI = hex("#fff3d2");
-const SUN_LO = hex("#ffa25e");
-const CLOUD_HI_DAY = hex("#ffffff");
-const CLOUD_HI_WARM = hex("#fff0e4");
-const CLOUD_LO_DAY = hex("#b9c7dc");
-const CLOUD_LO_WARM = hex("#d7aeb4");
 
 /** A towering cumulus: a shadow layer, then soft lit puffs on top, flat base. */
 function Cumulus({ seed, w, h, tower = 0.5 }: { seed: number; w: number; h: number; tower?: number }) {
@@ -74,21 +68,24 @@ function Cumulus({ seed, w, h, tower = 0.5 }: { seed: number; w: number; h: numb
   );
 }
 
-/** Mumbai's suburban skyline: low blocks, a few towers, black water tanks on the roofs. */
+/** Mumbai's suburban skyline: low blocks, a few towers, black water tanks on the roofs, windows that light up at night. */
 function City({ seed, h, density, cls }: { seed: number; h: number; density: number; cls: string }) {
   const W = 1600;
-  const items = useMemo(() => {
+  const { items, wins } = useMemo(() => {
     const r = rng(seed);
     const out: { x: number; w: number; h: number; tank: boolean; ant: boolean; tree: boolean }[] = [];
+    const lit: { x: number; y: number; o: number }[] = [];
     let x = -30;
     while (x < W + 30) {
       const tall = r() < 0.1 * density;
       const bw = tall ? 46 + r() * 40 : 38 + r() * 96;
       const bh = tall ? h * (0.62 + r() * 0.34) : h * (0.16 + r() * 0.3 * density);
       out.push({ x, w: bw, h: bh, tank: !tall && r() < 0.6, ant: r() < 0.18, tree: r() < 0.25 });
+      for (let wy = h - bh + 12; wy < h - 14; wy += 16)
+        for (let wx = x + 7; wx < x + bw - 12; wx += 14) if (r() < 0.22) lit.push({ x: wx, y: wy, o: 0.45 + r() * 0.55 });
       x += bw + (r() < 0.25 ? 6 + r() * 18 : 0);
     }
-    return out;
+    return { items: out, wins: lit };
   }, [seed, h, density]);
   return (
     <svg className={cls} viewBox={`0 0 ${W} ${h}`} preserveAspectRatio="xMidYMax slice" aria-hidden="true">
@@ -101,6 +98,11 @@ function City({ seed, h, density, cls }: { seed: number; h: number; density: num
           {b.tree && <circle cx={b.x + b.w * 0.8} cy={h - 14} r={18} />}
         </g>
       ))}
+      <g className="cw">
+        {wins.map((w, i) => (
+          <rect key={i} x={w.x} y={w.y} width={6} height={8} opacity={w.o} />
+        ))}
+      </g>
     </svg>
   );
 }
@@ -146,31 +148,51 @@ function Mast() {
 
 export const Scenery = forwardRef<SceneryApi>(function Scenery(_, ref) {
   const sun = useRef<HTMLDivElement>(null);
+  const moon = useRef<HTMLDivElement>(null);
+  const moonLit = useRef<SVGPathElement>(null);
+  const glow = useRef<HTMLDivElement>(null);
   const clouds = useRef<HTMLDivElement>(null);
-  const root = useRef<HTMLDivElement>(null);
   const city = useRef<HTMLDivElement>(null);
   const mast = useRef<HTMLDivElement>(null);
   const plat = useRef<HTMLDivElement>(null);
-  const lastWarm = useRef(-1);
+  const stage = useRef({ vw: 1200, vh: 800, p: 0 });
+  const bodies = useRef({ sx: 0.5, sy: 0.4, mx: 0.3, my: 0.36, flip: false });
+
+  // Sun and moon sit where they are in your sky right now (east on the left, west on the
+  // right, higher when the sun is higher), in the open sky of the first screen. As you scroll
+  // down the line they rise out of frame with the sky.
+  const place = () => {
+    const { vw, vh, p } = stage.current;
+    const b = bodies.current;
+    const lift = p * 1.6 * vh;
+    if (sun.current) sun.current.style.transform = `translate3d(${(b.sx * vw).toFixed(1)}px, ${(b.sy * vh - lift).toFixed(1)}px, 0)`;
+    if (glow.current) glow.current.style.transform = `translate3d(${(b.sx * vw).toFixed(1)}px, ${(b.sy * vh - lift).toFixed(1)}px, 0)`;
+    if (moon.current) moon.current.style.transform = `translate3d(${(b.mx * vw).toFixed(1)}px, ${(b.my * vh - lift).toFixed(1)}px, 0)${b.flip ? " scaleX(-1)" : ""}`;
+  };
+
+  useEffect(
+    () =>
+      sky.onTick((s) => {
+        const b = bodies.current;
+        b.sx = 0.08 + 0.84 * s.dayProg;
+        b.sy = 0.62 - 0.3 * Math.max(-0.15, Math.min(1, s.alt / 45));
+        b.mx = 0.12 + 0.3 * s.nightProg;
+        b.my = 0.42 - 0.1 * Math.sin(Math.PI * s.nightProg);
+        b.flip = s.place.lat !== null && s.place.lat < 0;
+        if (sun.current) sun.current.style.opacity = s.alt > -3 ? "1" : "0";
+        if (moon.current) moon.current.style.opacity = s.alt < -3 ? "1" : "0";
+        moonLit.current?.setAttribute("d", moonPath(46, s.moonAge));
+        place();
+      }),
+    [],
+  );
 
   useImperativeHandle(
     ref,
     () => ({
       update(p, vis, f) {
-        const s = sun.current;
-        if (s) {
-          const x = 0.12 + 0.7 * p;
-          const y = 0.62 - 0.48 * Math.sin(Math.PI * clamp(p)) - 0.02 * p;
-          s.style.transform = `translate3d(${(x * f.vw).toFixed(1)}px, ${(y * f.vh).toFixed(1)}px, 0)`;
-        }
-        const warm = Math.pow(1 - Math.sin(Math.PI * p), 1.6);
-        if (root.current && Math.abs(warm - lastWarm.current) > 0.004) {
-          lastWarm.current = warm;
-          const st = root.current.style;
-          st.setProperty("--sun", css(mix(SUN_HI, SUN_LO, warm)));
-          st.setProperty("--cloud-hi", css(mix(CLOUD_HI_DAY, CLOUD_HI_WARM, warm)));
-          st.setProperty("--cloud-lo", css(mix(CLOUD_LO_DAY, CLOUD_LO_WARM, Math.pow(warm, 0.8))));
-        }
+        stage.current = { vw: f.vw, vh: f.vh, p };
+        place();
         if (clouds.current) clouds.current.style.transform = `translate3d(${(-p * 0.08 * f.vw).toFixed(1)}px, ${(-p * 0.16 * f.vh).toFixed(1)}px, 0)`;
         const off = vis[3];
         if (city.current) city.current.style.opacity = (1 - off).toFixed(3);
@@ -182,10 +204,17 @@ export const Scenery = forwardRef<SceneryApi>(function Scenery(_, ref) {
   );
 
   return (
-    <div className="scn" ref={root} aria-hidden="true">
+    <div className="scn" aria-hidden="true">
       <div className="h-sun" ref={sun}>
         <i />
       </div>
+      <div className="h-moon" ref={moon}>
+        <svg viewBox="-60 -60 120 120">
+          <circle r="46" className="moon-dark" />
+          <path ref={moonLit} className="moon-lit" d={moonPath(46, sky.state.moonAge)} />
+        </svg>
+      </div>
+      <div className="h-sunglow" ref={glow} />
       <div className="h-clouds" ref={clouds}>
         <div className="h-cloud c1">
           <Cumulus seed={11} w={900} h={620} tower={0.95} />

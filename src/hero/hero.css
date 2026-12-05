@@ -9,11 +9,22 @@
 .scn { position: absolute; inset: 0; }
 
 /* sun */
-.h-sun {
+.h-sun, .h-moon {
   position: absolute; left: 0; top: 0; z-index: 1;
   width: 0; height: 0;
-  will-change: transform;
+  will-change: transform; transition: opacity 1.2s ease;
 }
+.h-sunglow {
+  position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 3; pointer-events: none;
+  opacity: var(--warm, 0); mix-blend-mode: screen; will-change: transform;
+}
+.h-sunglow::before {
+  content: ""; position: absolute; left: -38vmin; top: -38vmin; width: 76vmin; height: 76vmin; border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 196, 120, 0.9), rgba(255, 150, 90, 0.35) 34%, transparent 66%);
+}
+.h-moon svg { position: absolute; left: -7vmin; top: -7vmin; width: 14vmin; height: 14vmin; overflow: visible; filter: drop-shadow(0 0 2.4vmin rgba(230, 236, 255, 0.45)); }
+.h-moon .moon-dark { fill: #2a3352; opacity: calc(0.15 + 0.3 * var(--night, 1)); }
+.h-moon .moon-lit { fill: #f4efe0; }
 .h-sun i {
   position: absolute; left: -13vmin; top: -13vmin; width: 26vmin; height: 26vmin; border-radius: 50%;
   background: radial-gradient(circle, #fffdf5 0 19%, var(--sun, #fff1c9) 27%, color-mix(in srgb, var(--sun, #fff1c9) 40%, transparent) 42%, transparent 68%);
@@ -34,8 +45,11 @@
 /* skyline */
 .h-city { position: absolute; left: 0; right: 0; bottom: 12vh; height: 24vh; z-index: 4; }
 .h-city svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.h-city .far { fill: color-mix(in srgb, var(--sky-bot) 56%, color-mix(in srgb, var(--ink) 45%, #5d6c90)); transform: translateY(-3vh); }
-.h-city .near { fill: color-mix(in srgb, var(--sky-bot) 26%, color-mix(in srgb, var(--ink) 60%, #2f3a58)); }
+.h-city .far { fill: color-mix(in srgb, var(--sky-bot) 62%, #46557a); transform: translateY(-3vh); }
+.h-city .near { fill: color-mix(in srgb, var(--sky-bot) 40%, #1c2640); }
+.h-city .cw rect { fill: #ffd98a; }
+.h-city .cw { opacity: var(--lights, 0); filter: drop-shadow(0 0 3px rgba(255, 200, 110, 0.7)); }
+.h-city .far .cw { opacity: calc(var(--lights, 0) * 0.55); filter: none; }
 
 /* platform */
 .h-plat {
@@ -57,12 +71,12 @@
 /* mast + wires */
 .h-mast { position: absolute; left: max(4px, 1.2vw); top: 0; bottom: 0; width: 220px; z-index: 8; pointer-events: none; }
 .h-mast svg { height: 100%; width: auto; display: block; }
-.mast-steel, .mast-steel rect { fill: color-mix(in srgb, var(--ink) 78%, var(--sky-bot)); }
-.mast-steel path { stroke: color-mix(in srgb, var(--ink) 78%, var(--sky-bot)); }
+.mast-steel, .mast-steel rect { fill: color-mix(in srgb, var(--sky-top) 22%, color-mix(in srgb, var(--ink) 30%, #1b2233)); }
+.mast-steel path { stroke: color-mix(in srgb, var(--sky-top) 22%, color-mix(in srgb, var(--ink) 30%, #1b2233)); }
 .mast-steel .ins { fill: #6a5a4c; }
 .h-wires { position: absolute; inset: 0; z-index: 8; pointer-events: none; }
 .h-wires svg { width: 100%; height: 100%; display: block; }
-.h-wires path, .h-wires line { fill: none; stroke: color-mix(in srgb, var(--ink) 85%, transparent); vector-effect: non-scaling-stroke; }
+.h-wires path, .h-wires line { fill: none; stroke: color-mix(in srgb, color-mix(in srgb, var(--ink) 40%, #1e2638) 90%, transparent); vector-effect: non-scaling-stroke; }
 
 /* vertical Marathi (decorative) */
 .h-deva {
@@ -157,6 +171,7 @@
 .lt-move { position: absolute; left: 0; bottom: 13.4vh; height: clamp(150px, 30vh, 330px); will-change: transform; }
 .lt-svg { display: block; height: 100%; width: auto; }
 .lt-blur { position: absolute; left: 0; top: 0; opacity: 0; }
+.lt-glare { opacity: calc(0.7 * (1 - var(--lights, 0))); }
 
 /* the line (perspective track) */
 .tk { position: absolute; inset: 0; z-index: 3; opacity: var(--vis, 0); pointer-events: none; }
@@ -165,6 +180,7 @@
   background:
     linear-gradient(to bottom, color-mix(in srgb, var(--sky-bot) 55%, #7f9a68) 0%, #6f9050 22%, #557a38 60%, #3f612a 100%);
 }
+.tk-land, .tk-bed { filter: brightness(calc(1 - var(--night, 0) * 0.55)) saturate(calc(1 - var(--night, 0) * 0.35)); }
 .tk-trees { position: absolute; left: 0; right: 0; top: -4.6vh; width: 100%; height: 5vh; fill: color-mix(in srgb, var(--sky-bot) 45%, #3c5a37); }
 .tk-persp { position: absolute; inset: 0; perspective: 520px; perspective-origin: 50% 44%; }
 .tk-bed {
@@ -193,15 +209,22 @@
   background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--sky-bot) 85%, transparent) 45%, transparent);
 }
 
-/* golden hour light leaks */
-.gl {
-  position: absolute; inset: 0; z-index: 11; pointer-events: none;
-  opacity: var(--vis, 0); mix-blend-mode: screen;
+/* closing light: warm leaks at golden hour, cool moonlight at night */
+.gl { position: absolute; inset: 0; z-index: 11; pointer-events: none; mix-blend-mode: screen; }
+.gl i { position: absolute; inset: 0; }
+.gl-warm {
+  opacity: calc(var(--vis, 0) * (0.15 + 0.85 * var(--warm, 0)));
   background:
     radial-gradient(60vmax 42vmax at 4% 6%, rgba(255, 160, 80, 0.7), transparent 62%),
     radial-gradient(46vmax 46vmax at 82% 58%, rgba(255, 150, 90, 0.42), transparent 60%),
     radial-gradient(52vmax 52vmax at 100% 80%, rgba(255, 112, 132, 0.34), transparent 62%),
     radial-gradient(90vmax 34vmax at 50% 106%, rgba(255, 205, 130, 0.55), transparent 72%);
+}
+.gl-night {
+  opacity: calc(var(--vis, 0) * var(--night, 0));
+  background:
+    radial-gradient(56vmax 40vmax at 78% 18%, rgba(150, 170, 255, 0.3), transparent 62%),
+    radial-gradient(70vmax 30vmax at 30% 104%, rgba(120, 110, 220, 0.26), transparent 70%);
 }
 
 /* copy */

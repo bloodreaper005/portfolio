@@ -11,7 +11,7 @@
   font-weight: 900; font-size: clamp(40px, 7vw, 108px); line-height: 0.98; letter-spacing: -0.028em; text-wrap: balance;
 }
 .pp-fields { position: relative; display: flex; justify-content: center; flex-wrap: wrap; gap: 14px 44px; margin: 34px 0 0; }
-.pp-fields dt { color: var(--led); font-size: 10px; }
+.pp-fields dt { color: color-mix(in srgb, var(--led) 72%, var(--ink)); font-size: 10px; }
 .pp-fields dd { margin: 6px 0 0; font-weight: 700; }
 .pp-body { max-width: 860px; margin: 0 auto; padding: 10vh var(--side) 12vh; }
 .pp-lede { margin: 0 0 32px; font-size: clamp(20px, 2.1vw, 25px); line-height: 1.55; }

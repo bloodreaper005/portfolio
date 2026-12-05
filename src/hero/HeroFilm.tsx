@@ -15,7 +15,7 @@ const CHAPTERS = [
   { label: "02 · Signal", hint: "Four aspects, one signal" },
   { label: "03 · Fast local", hint: "Scroll faster, it blurs" },
   { label: "04 · The line", hint: "Read nearest-first" },
-  { label: "05 · Golden hour", hint: "Next stop: About ↓" },
+  { label: "05 · Arrival", hint: "Next stop: About ↓" },
 ];
 const N = CHAPTERS.length;
 
@@ -73,7 +73,7 @@ export function HeroFilm() {
         gold.current?.style.setProperty("--vis", vis[4].toFixed(3));
 
         scenery.current?.update(p, vis, f);
-        board.current?.update(vis[0], f.time);
+        board.current?.update(vis[0]);
         signal.current?.update(vis[1], loc[1]);
         train.current?.update(vis[2], loc[2], f.v, f.vw);
         track.current?.update(vis[3], loc[3]);
@@ -116,7 +116,10 @@ export function HeroFilm() {
         <Signal ref={signal} />
         <LocalTrain ref={train} />
         <Track ref={track} />
-        <div className="gl" ref={gold} aria-hidden="true" />
+        <div className="gl" ref={gold} aria-hidden="true">
+          <i className="gl-warm" />
+          <i className="gl-night" />
+        </div>
 
         <div className="h-copy h-m1" ref={setCopy(0)}>
           <p className="mono h-eyebrow">{hero.eyebrow}</p>
