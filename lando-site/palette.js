@@ -1,5 +1,5 @@
-/* Colour palettes for the site. Loaded as a plain script in <head> so the colours are set before
-   anything paints. Pick one with the swatch button, or link straight to one with ?palette=name. */
+/* Colour palettes for the site. Blueprint (navy and safety orange) is the default. Loaded as a plain script in <head> so the colours are set before
+   anything paints. Link to another with ?palette=name, or add ?palette=pick to bring back the swatch picker. */
 (function () {
   // cream = light pages, olive = dark pages, black = darkest section, lime = the accent,
   // sage = accent words on dark pages, onLime = text on the accent, limeInk = accent text on cream,
@@ -13,12 +13,9 @@
     ultraviolet: { name: "Ultraviolet", cream: "#f2f1fb", olive: "#17133a", black: "#0b0920", lime: "#b7ff3c", sage: "#a99bff", onLime: "#0b0920", limeInk: "#5b44e0", darkInk: "#ecebff" },
     racing:    { name: "Racing green",  cream: "#f1efe6", olive: "#13301f", black: "#08190f", lime: "#e8c547", sage: "#9cc5a1", onLime: "#13301f", limeInk: "#8a6d00", darkInk: "#eef0e6" },
   };
-  const KEY = "sp-palette";
   const pick = () => {
     const q = new URLSearchParams(location.search).get("palette");
-    let saved = null;
-    try { saved = localStorage.getItem(KEY); } catch {}
-    return PALETTES[q] ? q : PALETTES[saved] ? saved : "neon";
+    return PALETTES[q] ? q : "blueprint";
   };
   function apply(id) {
     const p = PALETTES[id] || PALETTES.neon, s = document.documentElement.style;
@@ -27,7 +24,6 @@
     s.setProperty("--lime-ink", p.limeInk); s.setProperty("--dark-ink", p.darkInk);
     document.documentElement.dataset.palette = id;
     const meta = document.querySelector('meta[name="theme-color"]'); if (meta) meta.content = p.cream;
-    try { localStorage.setItem(KEY, id); } catch {}
     window.dispatchEvent(new CustomEvent("palettechange", { detail: id }));
   }
   apply(pick());
@@ -35,6 +31,7 @@
 
   // the swatch button sits in the top bar, next to Resume
   document.addEventListener("DOMContentLoaded", () => {
+    if (new URLSearchParams(location.search).get("palette") !== "pick") return;
     const bar = document.querySelector(".tr");
     if (!bar) return;
     const css = document.createElement("style");

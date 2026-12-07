@@ -84,18 +84,15 @@
   .scrollcue { position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 3; padding: 12px 16px; border-radius: 8px; background: #111; color: var(--cream); white-space: nowrap; }
 
   /* 2 · message */
-  .msg { height: 220vh; }
+  .msg { height: 180vh; }
   .msg__pin { position: sticky; top: 0; height: 100vh; overflow: hidden; display: grid; place-items: center; }
   .msg__head { position: absolute; top: 40px; left: 0; right: 0; text-align: center; }
   .msg__head .mono { color: var(--lime); }
   .msg__head .label { margin-top: 10px; }
+  .mq3 { top: calc(30vh + clamp(64px, 10vw, 170px) * 1.75); font: 400 clamp(64px, 10vw, 170px)/1 var(--serif); color: var(--lime); text-transform: uppercase; letter-spacing: -0.02em; }
   .marquee { position: absolute; left: 0; white-space: nowrap; will-change: transform; z-index: 1; }
-  .mq1 { top: 26vh; font: 400 clamp(64px, 10vw, 170px)/1 var(--serif); color: var(--sage); text-transform: uppercase; letter-spacing: -0.02em; }
-  .mq2 { top: calc(26vh + clamp(64px, 10vw, 170px) * 0.9); font: 800 clamp(58px, 9vw, 152px)/1 var(--sans); color: var(--ink); text-transform: uppercase; letter-spacing: -0.05em; }
-  .msg__sign { position: relative; z-index: 2; margin: 36vh 0 0; text-align: center; }
-  .sig { width: min(64vw, 760px); aspect-ratio: 999 / 229; background: var(--lime); -webkit-mask: url(einstein-sign.png) center / contain no-repeat; mask: url(einstein-sign.png) center / contain no-repeat; clip-path: inset(0 100% 0 0); filter: drop-shadow(0 0 24px color-mix(in srgb, var(--lime) 35%, transparent)); }
-  .msg__sign figcaption { margin-top: 22px; color: var(--soft); opacity: 0; transition: opacity 0.6s; }
-  .msg__sign.done figcaption { opacity: 1; }
+  .mq1 { top: 30vh; font: 400 clamp(64px, 10vw, 170px)/1 var(--serif); color: var(--sage); text-transform: uppercase; letter-spacing: -0.02em; }
+  .mq2 { top: calc(30vh + clamp(64px, 10vw, 170px) * 0.9); font: 800 clamp(58px, 9vw, 152px)/1 var(--sans); color: var(--ink); text-transform: uppercase; letter-spacing: -0.05em; }
 
   /* 3 · statement */
   .stmt { padding: 20vh 7vw 18vh; text-align: center; }
@@ -235,8 +232,6 @@
     clip-path: polygon(0 26px, 34% 26px, 37% 0, 63% 0, 66% 26px, 100% 26px, 100% 100%, 0 100%); }
   .foot__big { position: relative; z-index: 2; margin: 0; font: 800 clamp(46px, 6.2vw, 104px)/0.9 var(--sans); letter-spacing: -0.05em; text-transform: uppercase; }
   .foot__big .serif { color: var(--sage); letter-spacing: -0.02em; }
-  .foot__sig { position: absolute; left: 50%; top: -9vh; width: 150px; transform: translateX(-130%); overflow: visible; }
-  .foot__sig path { fill: none; stroke: var(--lime); stroke-width: 12; stroke-linecap: round; stroke-linejoin: round; }
   .foot__mid { position: relative; flex: 1; display: grid; grid-template-columns: 1fr minmax(260px, 36vw) 1fr; align-items: end; margin-top: 4vh; }
   .foot__col { align-self: center; padding-bottom: 14vh; }
   .foot__col .label { color: color-mix(in srgb, var(--dark-ink) 55%, transparent); margin: 0 0 10px; }
@@ -259,9 +254,7 @@
     .brand { top: 76px; }
     .scrollcue { left: 20px; transform: none; }
     .wordmark { font-size: 20px; }
-    .msg__sign { margin-top: 26vh; }
-    .sig { width: 86vw; }
-    .c-lg figure { width: 78vw; } .c-md figure { width: 56vw; } .c-sm figure { width: 46vw; }
+      .c-lg figure { width: 78vw; } .c-md figure { width: 56vw; } .c-sm figure { width: 46vw; }
     .quote { width: 64vw; }
     .split__robot { width: 100vw; left: -34vw; opacity: 0.22; }
     .split__grid { margin-left: 0; grid-template-columns: 1fr; gap: 8vh; }
@@ -336,13 +329,10 @@
 
 <section class="s msg" id="message" data-theme="dark">
   <div class="msg__pin">
-    <div class="msg__head"><span class="mono">SP</span><p class="label">A word from Einstein</p></div>
+    <div class="msg__head"><span class="mono">SP</span><p class="label">Message from Sanat</p></div>
     <div class="marquee mq1" id="mq1"></div>
     <div class="marquee mq2" id="mq2"></div>
-    <figure class="msg__sign">
-      <div class="sig" id="sig" role="img" aria-label="Albert Einstein's signature"></div>
-      <figcaption class="label">Albert Einstein, in a letter to his son Eduard, 1930</figcaption>
-    </figure>
+    <div class="marquee mq3" id="mq3"></div>
   </div>
 </section>
 
@@ -498,8 +488,10 @@ document.getElementById("fan").innerHTML = PROJECTS.map((p, i, a) => {
 }).join("");
 
 const mq1 = document.getElementById("mq1"), mq2 = document.getElementById("mq2");
-mq1.textContent = "Life is like riding a bicycle · ".repeat(6);
-mq2.textContent = "To keep your balance, you must keep moving · ".repeat(5);
+mq1.textContent = "I build things that move, sense and adapt · ".repeat(5);
+mq2.textContent = "From robot arms to tilt-rotor aircraft · ".repeat(5);
+const mq3 = document.getElementById("mq3");
+mq3.textContent = "Built to work the first time · ".repeat(5);
 
 const stmt = document.getElementById("stmt");
 stmt.innerHTML = [...stmt.childNodes].map((n) =>
@@ -583,7 +575,7 @@ function heroFrame(now, dt) {
 
 /* scroll-driven pieces */
 const sections = [...document.querySelectorAll("section[data-theme]")], footer = document.querySelector("footer");
-const msg = document.getElementById("message"), sig = document.getElementById("sig"), sigFig = sig.parentElement;
+const msg = document.getElementById("message");
 const track = document.getElementById("track");
 const prog = (el) => { const r = el.getBoundingClientRect(); return Math.min(1, Math.max(0, -r.top / (r.height - innerHeight))); };
 
@@ -598,9 +590,7 @@ function scrollFrame() {
   const pm = prog(msg);
   mq1.style.transform = `translateX(${-8 - pm * 30}%)`;
   mq2.style.transform = `translateX(${-38 + pm * 30}%)`;
-  const drawn = Math.min(1, Math.max(0, (pm - 0.12) / 0.5));
-  sig.style.clipPath = `inset(0 ${(1 - drawn) * 100}% 0 0)`;
-  sigFig.classList.toggle("done", drawn > 0.98);
+  mq3.style.transform = `translateX(${-20 - pm * 30}%)`;
 
   for (const w of words) w.classList.toggle("on", w.getBoundingClientRect().top < innerHeight * 0.62);
 
