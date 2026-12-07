@@ -5,10 +5,11 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "rm -rf dist && cp -R lando-site dist",
     "lint": "eslint .",
     "preview": "vite preview",
-    "frames": "bash scripts/extract-frames.sh"
+    "frames": "bash scripts/extract-frames.sh",
+    "build:film": "tsc -b && vite build"
   },
   "dependencies": {
     "@fontsource/shippori-mincho-b1": "^5.3.0",

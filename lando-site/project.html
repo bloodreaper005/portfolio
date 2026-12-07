@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#f3f3ee" />
+<script src="palette.js"></script>
+<title>Project · Sanat Pednekar</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/instrument-serif@5/index.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter-tight@5/500.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter-tight@5/600.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter-tight@5/800.css" />
+<style>
+  :root { --cream: #f3f3ee; --olive: #282c20; --black: #111210; --lime: #d2ff00; --sage: #c3d06a;
+    --sans: "Inter Tight", system-ui, sans-serif; --serif: "Instrument Serif", Georgia, serif;
+    --bg: var(--cream); --ink: #111; --soft: rgba(17, 17, 17, 0.62); --line: rgba(17, 17, 17, 0.13); --rule: rgba(17, 17, 17, 0.14); --accent: var(--lime-ink); }
+  body[data-theme="dark"] { --bg: var(--olive); --ink: var(--dark-ink); --soft: color-mix(in srgb, var(--dark-ink) 66%, transparent); --line: color-mix(in srgb, var(--sage) 14%, transparent); --rule: color-mix(in srgb, var(--dark-ink) 16%, transparent); --accent: var(--sage); }
+  body[data-theme="black"] { --bg: var(--black); --ink: #f3f3ee; --soft: color-mix(in srgb, var(--cream) 60%, transparent); --line: rgba(255, 255, 255, 0.05); --rule: rgba(255, 255, 255, 0.14); --accent: var(--lime); }
+  body[data-theme="lime"] { --bg: var(--lime); --ink: var(--on-lime); --soft: color-mix(in srgb, var(--on-lime) 66%, transparent); --line: color-mix(in srgb, var(--on-lime) 12%, transparent); --rule: color-mix(in srgb, var(--on-lime) 20%, transparent); --accent: var(--on-lime); }
+  * { box-sizing: border-box; }
+  html { background: var(--cream); }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); transition: background-color 0.7s cubic-bezier(0.6, 0, 0.2, 1), color 0.5s; -webkit-font-smoothing: antialiased; }
+  a { color: inherit; text-decoration: none; }
+  img { display: block; }
+  .serif { font-family: var(--serif); font-weight: 400; }
+  .label { font: 800 10.5px/1.25 var(--sans); letter-spacing: 0.02em; text-transform: uppercase; }
+  html.lenis, html.lenis body { height: auto; }
+  #topo { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+  main, footer { position: relative; z-index: 1; }
+
+  .wordmark { position: fixed; left: 20px; top: 18px; z-index: 20; line-height: 0.86; font-size: 22px; text-transform: uppercase; }
+  .wordmark .serif { display: block; letter-spacing: -0.02em; }
+  .wordmark b { display: block; font-weight: 800; letter-spacing: -0.045em; }
+  .tr { position: fixed; right: 20px; top: 18px; z-index: 20; display: flex; gap: 8px; }
+  .chip { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; border-radius: 8px; background: var(--lime); color: var(--on-lime); font: 800 12px/1 var(--sans); letter-spacing: 0.02em; text-transform: uppercase; transition: transform 0.2s; border: 0; cursor: pointer; }
+  .chip:hover { transform: translateY(-2px); }
+  .chip.ghost { background: var(--bg); color: var(--ink); border: 1.5px solid var(--ink); transition: transform 0.2s, background 0.7s; }
+
+  /* hero */
+  .hero { min-height: 100vh; display: grid; grid-template-columns: 1.15fr 1fr; gap: 4vw; align-items: center; padding: 120px 20px 60px; }
+  .hero h1 { margin: 18px 0 0; text-transform: uppercase; line-height: 0.84; }
+  .hero h1 .serif { display: block; font-size: clamp(56px, 7.4vw, 128px); letter-spacing: -0.02em; }
+  .hero h1 b { display: block; font: 800 clamp(58px, 8vw, 138px)/0.84 var(--sans); letter-spacing: -0.055em; }
+  .lead { margin: 30px 0 0; max-width: 26em; font: 400 clamp(22px, 2vw, 30px)/1.15 var(--serif); }
+  .meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 18px 24px; margin-top: 44px; max-width: 44em; }
+  .meta div { border-top: 1.5px solid var(--ink); padding-top: 10px; }
+  .meta p { margin: 8px 0 0; font: 600 14px/1.35 var(--sans); }
+  .hero__img { position: relative; justify-self: center; width: min(100%, 520px); }
+  .hero__img img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 22px; box-shadow: 0 40px 70px -34px rgba(0, 0, 0, 0.55); transform: rotate(2deg); }
+  .hero__img .label { position: absolute; left: -10px; bottom: 26px; padding: 8px 10px; border-radius: 6px; background: var(--lime); color: var(--on-lime); transform: rotate(-3deg); }
+
+  /* stats */
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2vw; padding: 10vh 4vw; margin: 4vh 20px 0; border-radius: 22px; background: var(--lime); color: var(--on-lime); }
+  .stats b { display: block; font: 800 clamp(48px, 6vw, 104px)/0.9 var(--sans); letter-spacing: -0.055em; }
+  .stats span { display: block; margin-top: 10px; }
+
+  /* blocks */
+  .blk { padding: 16vh 20px; }
+  .blk__grid { display: grid; grid-template-columns: 1fr 1.25fr; gap: 5vw; align-items: start; }
+  .blk__head { position: sticky; top: 110px; }
+  .blk__head .label { color: var(--accent); }
+  .blk h2 { margin: 16px 0 0; text-transform: uppercase; line-height: 0.86; }
+  .blk h2 .serif { display: block; font-size: clamp(48px, 5.6vw, 96px); letter-spacing: -0.02em; color: var(--accent); }
+  .blk h2 b { display: block; font: 800 clamp(48px, 5.8vw, 100px)/0.86 var(--sans); letter-spacing: -0.05em; }
+  .blk__body p { margin: 0 0 20px; font: 500 clamp(16px, 1.25vw, 19px)/1.6 var(--sans); max-width: 38em; }
+  .blk__body p:first-child { font: 400 clamp(22px, 2vw, 30px)/1.25 var(--serif); }
+  .gal { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-top: 7vh; }
+  .gal.one { grid-template-columns: 1fr; }
+  .gal figure { margin: 0; cursor: zoom-in; }
+  .gal .frame { border-radius: 16px; overflow: hidden; background: #fff; border: 1px solid var(--rule); aspect-ratio: 4 / 3; display: grid; place-items: center; }
+  body[data-theme="black"] .gal .frame, body[data-theme="dark"] .gal .frame { background: #000; }
+  .gal img { width: 100%; height: 100%; object-fit: contain; transition: transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .gal .photo img { object-fit: cover; }
+  .gal figure:hover img { transform: scale(1.03); }
+  .gal figcaption { margin-top: 10px; color: var(--soft); }
+
+  .faults { display: grid; gap: 12px; }
+  .fault { border: 1px solid var(--rule); border-radius: 18px; padding: 28px; }
+  .fault h3 { margin: 0 0 18px; font: 800 clamp(22px, 2vw, 30px)/1.05 var(--sans); letter-spacing: -0.035em; text-transform: uppercase; }
+  .fault dl { margin: 0; display: grid; grid-template-columns: 110px 1fr; gap: 12px 18px; }
+  .fault dt { padding-top: 3px; color: var(--accent); }
+  .fault dd { margin: 0; font: 500 15px/1.55 var(--sans); }
+  .fault dd.res { font: 400 21px/1.2 var(--serif); }
+
+  .specs { border-top: 1.5px solid var(--ink); }
+  .specs div { display: grid; grid-template-columns: 200px 1fr; gap: 20px; padding: 22px 0; border-bottom: 1px solid var(--rule); }
+  .specs b { font: 800 clamp(20px, 1.8vw, 28px)/1 var(--sans); letter-spacing: -0.03em; text-transform: uppercase; }
+  .specs span { font: 500 16px/1.5 var(--sans); }
+
+  .quote { padding: 22vh 8vw; text-align: center; }
+  .quote p { margin: 0 auto; max-width: 15em; font: 800 clamp(36px, 5.2vw, 88px)/0.98 var(--sans); letter-spacing: -0.045em; text-transform: uppercase; }
+  .quote p .serif { color: var(--sage); letter-spacing: -0.02em; }
+  .quote svg { width: 110px; margin: 30px auto 0; display: block; overflow: visible; }
+  .quote svg path { fill: none; stroke: var(--lime); stroke-width: 12; stroke-linecap: round; stroke-linejoin: round; }
+
+  .tags { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 20px 10vh; }
+  .tags span { padding: 8px 12px; border-radius: 99px; border: 1px solid var(--rule); }
+
+  /* next project */
+  .next { display: block; margin: 0 20px; border-radius: 22px; background: var(--lime); color: var(--on-lime); padding: 9vh 4vw; position: relative; overflow: hidden; }
+  .next .label { opacity: 0.7; }
+  .next h3 { margin: 18px 0 0; text-transform: uppercase; line-height: 0.86; }
+  .next h3 .serif { display: block; font-size: clamp(44px, 5vw, 86px); letter-spacing: -0.02em; }
+  .next h3 b { display: block; font: 800 clamp(48px, 6vw, 104px)/0.86 var(--sans); letter-spacing: -0.05em; }
+  .next img { position: absolute; right: 4vw; top: 50%; width: min(28vw, 340px); aspect-ratio: 4 / 3; object-fit: cover; border-radius: 16px; transform: translateY(-50%) rotate(4deg); transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1); box-shadow: 0 30px 50px -26px rgba(0, 0, 0, 0.5); }
+  .next:hover img { transform: translateY(-54%) rotate(0deg) scale(1.04); }
+  .next .go { display: inline-flex; margin-top: 30px; padding: 12px 16px; border-radius: 8px; background: var(--on-lime); color: var(--lime); }
+  footer { display: flex; justify-content: space-between; padding: 30px 20px 24px; }
+
+  .lb { position: fixed; inset: 0; z-index: 40; background: rgba(10, 10, 8, 0.86); display: grid; place-items: center; padding: 4vw; opacity: 0; pointer-events: none; transition: opacity 0.3s; cursor: zoom-out; }
+  .lb.on { opacity: 1; pointer-events: auto; }
+  .lb img { max-width: 100%; max-height: 84vh; border-radius: 12px; background: #fff; }
+  .lb p { color: #f3f3ee; margin: 14px 0 0; text-align: center; }
+
+  .rv { opacity: 0; transform: translateY(28px); transition: opacity 0.9s cubic-bezier(0.2, 0.8, 0.2, 1), transform 0.9s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .rv.in { opacity: 1; transform: none; }
+  .missing { min-height: 100vh; display: grid; place-content: center; text-align: center; gap: 20px; }
+
+  @media (max-width: 760px) {
+    .wordmark { font-size: 18px; }
+    .tr .chip.res { display: none; }
+    .hero { grid-template-columns: 1fr; padding-top: 100px; }
+    .hero__img { width: 86%; }
+    .stats { grid-template-columns: 1fr 1fr; row-gap: 6vh; }
+    .blk__grid { grid-template-columns: 1fr; gap: 4vh; }
+    .blk__head { position: static; }
+    .fault dl, .specs div { grid-template-columns: 1fr; gap: 6px; }
+    .next img { position: static; width: 100%; transform: rotate(2deg); margin-top: 30px; }
+    footer { flex-direction: column; gap: 8px; }
+  }
+</style>
+</head>
+<body data-theme="light">
+<canvas id="topo" aria-hidden="true"></canvas>
+<a class="wordmark" href="index.html" aria-label="Home"><span class="serif">Sanat</span><b>Pednekar</b></a>
+<div class="tr">
+  <a class="chip ghost" href="index.html#builds">← All builds</a>
+  <a class="chip res" href="https://sanatpednekar.com/Sanat_Pednekar_Resume.pdf" target="_blank" rel="noreferrer">Resume</a>
+</div>
+<main id="main"></main>
+<div class="lb" id="lb"><div><img id="lbImg" alt="" /><p class="label" id="lbCap"></p></div></div>
+
+<script type="module">
+import { contours, geoPath, Lenis } from "./vendor.js";
+import { PROJECTS, DETAIL } from "./data.js";
+
+const slug = new URLSearchParams(location.search).get("p");
+const d = DETAIL[slug], idx = PROJECTS.findIndex((p) => p.slug === slug), proj = PROJECTS[idx];
+const main = document.getElementById("main");
+const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+
+if (!d) {
+  main.innerHTML = `<section class="missing" data-theme="light"><p class="label">No such build</p><a class="chip" href="index.html#builds">Back to all builds</a></section>`;
+} else {
+  document.title = `${proj.t} · Sanat Pednekar`;
+  const heading = ([a, ...b]) => `<span class="serif">${esc(a)}</span><b>${esc(b.join(" "))}</b>`;
+  // photos (the build itself) fill their frame; drawings, plots and CAD sit whole inside it
+  const PHOTOS = new Set(["p/tilt-rotor-quadplane/01.webp", "p/tilt-rotor-quadplane/02.webp", "p/tilt-rotor-quadplane/09.webp", "p/tricopter-vtol/01.webp", "p/multi-mission-robot/01.webp"]);
+  const isPhoto = (src) => PHOTOS.has(src);
+  const gallery = (imgs) => !imgs?.length ? "" :
+    `<div class="gal ${imgs.length === 1 ? "one" : ""}">${imgs.map(([src, cap]) =>
+      `<figure class="rv" data-src="${src}" data-cap="${esc(cap)}"><div class="frame ${isPhoto(src) ? "photo" : ""}"><img src="${src}" alt="${esc(cap)}" loading="lazy" /></div><figcaption class="label">${esc(cap)}</figcaption></figure>`).join("")}</div>`;
+
+  const block = (b) => {
+    if (b.kind === "quote")
+      return `<section class="quote" data-theme="dark"><p class="rv">${esc(b.text)}</p></section>`;
+    let right = "";
+    if (b.kind === "text") right = b.body.map((p) => `<p>${esc(p)}</p>`).join("");
+    if (b.kind === "faults") right = `<div class="faults">${b.items.map((f) => `<article class="fault rv"><h3>${esc(f.t)}</h3><dl>
+      <dt class="label">Problem</dt><dd>${esc(f.problem)}</dd>
+      ${f.why ? `<dt class="label">Why it mattered</dt><dd>${esc(f.why)}</dd>` : ""}
+      <dt class="label">Fix</dt><dd>${esc(f.fix)}</dd>
+      <dt class="label">Result</dt><dd class="res">${esc(f.result)}</dd></dl></article>`).join("")}</div>`;
+    if (b.kind === "specs") right = `<div class="specs">${b.rows.map(([k, v]) => `<div class="rv"><b>${esc(k)}</b><span>${esc(v)}</span></div>`).join("")}</div>`;
+    return `<section class="blk" data-theme="${b.theme}"><div class="blk__grid">
+      <div class="blk__head rv"><span class="label">${esc(b.kicker)}</span><h2>${heading(b.heading)}</h2></div>
+      <div class="blk__body rv">${right}</div></div>${gallery(b.imgs)}</section>`;
+  };
+
+  const next = PROJECTS.slice(idx + 1).concat(PROJECTS.slice(0, idx)).find((p) => p.page);
+  const nd = DETAIL[next.slug];
+
+  main.innerHTML = `
+  <section class="hero" data-theme="light">
+    <div>
+      <span class="label">${esc(proj.cat)} · ${esc(d.meta[0][1])}</span>
+      <h1 class="rv in"><span class="serif">${esc(d.serif)}</span><b>${esc(d.bold)}</b></h1>
+      <p class="lead">${esc(d.lead)}</p>
+      <div class="meta">${d.meta.slice(1).map(([k, v]) => `<div><span class="label">${esc(k)}</span><p>${esc(v)}</p></div>`).join("")}</div>
+    </div>
+    <div class="hero__img"><img src="${d.hero}" alt="${esc(proj.t)}" /><span class="label">The real one</span></div>
+  </section>
+  <section class="stats" data-theme="light">${d.stats.map(([v, l]) => `<div class="rv"><b>${esc(v)}</b><span class="label">${esc(l)}</span></div>`).join("")}</section>
+  ${d.blocks.map(block).join("")}
+  <section data-theme="light" style="padding-top:12vh">
+    <div class="tags">${d.tags.map((t) => `<span class="label">${esc(t)}</span>`).join("")}</div>
+    <a class="next" href="project.html?p=${next.slug}">
+      <span class="label">Next build</span>
+      <h3><span class="serif">${esc(nd.serif)}</span><b>${esc(nd.bold)}</b></h3>
+      <span class="go label">Open ↗</span>
+      <img src="${nd.hero}" alt="" />
+    </a>
+  </section>`;
+  document.querySelector("footer")?.remove();
+  document.body.insertAdjacentHTML("beforeend", `<footer class="label"><span>© 2026 Sanat Pednekar</span><a href="index.html#builds">All builds ↗</a></footer>`);
+}
+
+/* lightbox */
+const lb = document.getElementById("lb");
+main.addEventListener("click", (e) => { const f = e.target.closest("figure[data-src]"); if (!f) return; document.getElementById("lbImg").src = f.dataset.src; document.getElementById("lbCap").textContent = f.dataset.cap; lb.classList.add("on"); });
+lb.addEventListener("click", () => lb.classList.remove("on"));
+addEventListener("keydown", (e) => e.key === "Escape" && lb.classList.remove("on"));
+
+/* smooth scroll, themes, reveals, topo */
+const lenis = new Lenis({ lerp: 0.1, smoothWheel: true });
+const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: 0.12 });
+document.querySelectorAll(".rv").forEach((el) => io.observe(el));
+const sections = [...document.querySelectorAll("section[data-theme]")];
+const topo = document.getElementById("topo"), tctx = topo.getContext("2d");
+const P = new Uint8Array(512); { const p = [...Array(256).keys()].sort(() => Math.random() - 0.5); for (let i = 0; i < 512; i++) P[i] = p[i & 255]; }
+const fade = (t) => t * t * (3 - 2 * t), hh = (x, y) => P[(P[x & 255] + y) & 511] / 255;
+const noise = (x, y) => { const xi = Math.floor(x), yi = Math.floor(y), u = fade(x - xi), v = fade(y - yi), a = hh(xi, yi), b = hh(xi + 1, yi), c = hh(xi, yi + 1), dd = hh(xi + 1, yi + 1); return a + (b - a) * u + (c - a) * v + (a - b - c + dd) * u * v; };
+const fbm = (x, y) => noise(x, y) * 0.6 + noise(x * 2.1, y * 2.1) * 0.28 + noise(x * 4.3, y * 4.3) * 0.12;
+let drift = 0;
+function drawTopo() {
+  const dpr = Math.min(devicePixelRatio || 1, 2), W = innerWidth, H = innerHeight;
+  if (topo.width !== Math.round(W * dpr)) { topo.width = Math.round(W * dpr); topo.height = Math.round(H * dpr); }
+  const cell = 14, gw = Math.ceil(W / cell) + 2, gh = Math.ceil(H / cell) + 2, vals = new Float64Array(gw * gh), sy = scrollY / 2600;
+  for (let j = 0; j < gh; j++) for (let i = 0; i < gw; i++) vals[j * gw + i] = fbm(i * 0.035 + drift, j * 0.035 + drift * 0.6 + sy);
+  const cs = contours().size([gw, gh]).thresholds(14)(vals);
+  tctx.setTransform(dpr * cell, 0, 0, dpr * cell, -cell * dpr, -cell * dpr); tctx.clearRect(0, 0, gw, gh);
+  tctx.strokeStyle = getComputedStyle(document.body).getPropertyValue("--line"); tctx.lineWidth = 1 / cell;
+  const path = geoPath(null, tctx); for (const c of cs) { tctx.beginPath(); path(c); tctx.stroke(); }
+}
+let last = 0;
+function loop(now) {
+  lenis.raf(now);
+  const mid = innerHeight * 0.5; let theme = "light";
+  for (const s of sections) { const r = s.getBoundingClientRect(); if (r.top <= mid && r.bottom > mid) { theme = s.dataset.theme; break; } }
+  if (document.body.dataset.theme !== theme) document.body.dataset.theme = theme;
+  if (now - last > 140) { drift += 0.0035; drawTopo(); last = now; }
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+addEventListener("resize", drawTopo);
+</script>
+</body>
+</html>
